@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-RPH Pendidikan Seni Visual (KSSR Semakan)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* A4 Paper Simulation on Screen */
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            padding: 15mm 15mm;
+            box-sizing: border-box;
+            color: #000000;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.45;
+        }
+
+        /* Official RPH Table Styling */
+        .rph-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+        .rph-table th, .rph-table td {
+            border: 1px solid #1e293b;
+            padding: 6px 9px;
+            vertical-align: top;
+            text-align: left;
+        }
+        .rph-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Responsive Preview Scaling for Mobile/Tablet */
+        @media screen and (max-width: 1280px) {
+            .preview-wrapper {
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+        }
+
+        /* STRICT PRINT STYLES FOR A4 OFFICIAL DOCUMENT */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-container {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            .a4-paper {
+                width: 100% !important;
+                min-height: auto !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 10pt !important;
+            }
+            .rph-table th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Modal: Senarai RPH Tersimpan -->
+    <div id="saved-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+                        <i data-lucide="folder-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">Rekod RPH Tersimpan</h3>
+                        <p class="text-xs text-slate-500">Disimpan secara automatik dalam pelayar peranti anda</p>
+                    </div>
+                </div>
+                <button onclick="toggleSavedModal(false)" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Backup / Restore Bar -->
+            <div class="px-6 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs font-medium text-indigo-900 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+                    Sandaran Data (JSON):
+                </span>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportAllJSON()" class="px-3 py-1.5 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Muat Turun Semua (.json)
+                    </button>
+                    <label class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Fail (.json)
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Saved List -->
+            <div id="saved-list-container" class="p-6 overflow-y-auto flex-1 space-y-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Pengesahan Padam -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="p-2.5 bg-rose-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900" id="confirm-title">Sahkan Tindakan</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6" id="confirm-message">Adakah anda pasti mahu memadam rekod RPH ini?</p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">Batal</button>
+                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
+                    <img id="nav-school-logo" src="logo.jpg" onerror="this.src='https://placehold.co/100x100/15803d/facc15?text=SKSC'" alt="Lencana SK Seri Chantek" class="w-full h-full object-cover rounded-lg">
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">e-RPH & DSKP Kesenian • SK Seri Chantek</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">KSSR Semakan</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Batu Pahat, Johor • "HIDUP BERBAKTI"</p>
+                </div>
+            </div>
+
+            <!-- Main Module Switcher Tabs (PSV vs Muzik) -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 order-3 lg:order-2 w-full lg:w-auto justify-center">
+                <button id="main-tab-psv" onclick="switchMainTab('psv')" class="flex-1 lg:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="palette" class="w-4 h-4"></i>
+                    <span>Pembina RPH PSV</span>
+                </button>
+                <button id="main-tab-muzik" onclick="switchMainTab('muzik')" class="flex-1 lg:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="music" class="w-4 h-4 text-teal-600"></i>
+                    <span>Rujukan DSKP & RPT Pendidikan Muzik</span>
+                </button>
+            </div>
+
+            <!-- Action Toolbar (PSV Controls) -->
+            <div id="psv-toolbar-actions" class="flex flex-wrap items-center gap-2 order-2 lg:order-3">
+                <button onclick="createNewRPH()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="Bina RPH Baharu">
+                    <i data-lucide="file-plus" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Baharu</span>
+                </button>
+
+                <button onclick="toggleSavedModal(true)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition relative">
+                    <i data-lucide="folder-open" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Rekod (<span id="saved-count">0</span>)</span>
+                </button>
+
+                <button onclick="saveCurrentRPH()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Simpan RPH</span>
+                </button>
+
+                <button onclick="printRPH()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-md shadow-indigo-200">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak / PDF</span>
+                </button>
+            </div>
+
+            <!-- Action Toolbar (Muzik Print Control - Hidden by default) -->
+            <div id="muzik-toolbar-actions" class="hidden items-center gap-2 order-2 lg:order-3">
+                <button onclick="printMuzikReference()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-md shadow-teal-200">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak DSKP / RPT Tahun Semasa</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile/Tablet View Switcher Tabs (Only visible when PSV tab is active) -->
+        <div id="psv-mobile-subtabs" class="lg:hidden grid grid-cols-2 border-t border-slate-200 bg-slate-50">
+            <button id="tab-btn-form" onclick="switchMobileTab('form')" class="py-2.5 text-xs font-bold text-indigo-700 border-b-2 border-indigo-600 bg-white flex items-center justify-center gap-1.5">
+                <i data-lucide="edit-3" class="w-4 h-4"></i> Borang Input RPH
+            </button>
+            <button id="tab-btn-preview" onclick="switchMobileTab('preview')" class="py-2.5 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                <i data-lucide="eye" class="w-4 h-4"></i> Pratonton A4
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: TAB 1 (PSV) -->
+    <main id="psv-workspace" class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 sm:p-6">
+
+        <!-- LEFT COLUMN: INPUT FORM (5 cols on XL, 6 cols on LG) -->
+        <div id="form-panel" class="lg:col-span-6 xl:col-span-5 space-y-5 no-print">
+
+            <!-- Active Record Indicator -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                    <div class="truncate">
+                        <p class="text-xs text-slate-500">Status Dokumen Semasa:</p>
+                        <p id="current-doc-status" class="text-sm font-bold text-slate-800 truncate">Draf Baharu (Belum Disimpan)</p>
+                    </div>
+                </div>
+                <button onclick="exportSingleJSON()" class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg border border-slate-200 flex items-center gap-1 shrink-0 transition" title="Muat turun fail JSON RPH ini">
+                    <i data-lucide="file-code" class="w-3.5 h-3.5"></i> JSON
+                </button>
+            </div>
+
+            <!-- SECTION 1: MAKLUMAT ASAS -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
+                    <h2 class="font-bold text-slate-800 text-sm sm:text-base">Maklumat Asas PdP</h2>
+                </div>
+                <div class="p-5 space-y-4">
+                    <!-- Identiti & Lencana Sekolah -->
+                    <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                        <div class="w-16 h-16 rounded-xl bg-white border border-amber-200 p-1 shadow-sm shrink-0 overflow-hidden mx-auto sm:mx-0">
+                            <img id="form-school-logo" src="logo.jpg" onerror="this.src='https://placehold.co/120x120/15803d/facc15?text=SKSC'" alt="Lencana Sekolah" class="w-full h-full object-cover rounded-lg">
+                        </div>
+                        <div class="flex-1 space-y-1.5 text-center sm:text-left">
+                            <p class="text-xs font-bold text-slate-800">Lencana Rasmi Sekolah</p>
+                            <p class="text-[11px] text-slate-500 leading-snug">Dipaparkan pada kepala surat dokumen RPH A4 & cetakan PDF.</p>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                                <label class="px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-semibold cursor-pointer transition shadow-sm flex items-center gap-1">
+                                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Tukar Logo
+                                    <input type="file" id="in-logo-file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                                </label>
+                                <button type="button" onclick="resetDefaultLogo()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition flex items-center gap-1">
+                                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Set Semula Logo SK Seri Chantek
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah</label>
+                            <input type="text" id="in-sekolah" value="SEKOLAH KEBANGSAAN SERI CHANTEK" placeholder="Contoh: SEKOLAH KEBANGSAAN SERI CHANTEK" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Daerah / Negeri</label>
+                            <input type="text" id="in-daerah-negeri" value="BATU PAHAT, JOHOR" placeholder="Contoh: BATU PAHAT, JOHOR" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Cogan Kata / Moto Sekolah</label>
+                            <input type="text" id="in-moto" value="HIDUP BERBAKTI" placeholder="Contoh: HIDUP BERBAKTI" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru</label>
+                            <input type="text" id="in-guru" placeholder="Contoh: Cikgu Ahmad bin Abdullah" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Minggu Persekolahan</label>
+                            <input type="number" id="in-minggu" min="1" max="52" value="12" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarikh</label>
+                            <input type="date" id="in-tarikh" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Hari</label>
+                            <select id="in-hari" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                <option value="Isnin">Isnin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Khamis">Khamis</option>
+                                <option value="Jumaat">Jumaat</option>
+                                <option value="Ahad">Ahad</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Masa (Mula – Tamat)</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="time" id="in-masa-mula" value="08:40" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <span class="text-slate-400 font-bold">-</span>
+                                <input type="time" id="in-masa-tamat" value="09:40" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun</label>
+                            <select id="in-tahun" onchange="updatePresetsDropdown()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold text-indigo-700 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                                <option value="Tahun 1">Tahun 1</option>
+                                <option value="Tahun 2">Tahun 2</option>
+                                <option value="Tahun 3">Tahun 3</option>
+                                <option value="Tahun 4" selected>Tahun 4</option>
+                                <option value="Tahun 5">Tahun 5</option>
+                                <option value="Tahun 6">Tahun 6</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
+                                <input type="text" id="in-kelas" value="4 Ibnu Sina" placeholder="4 Bestari" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Bil. Murid</label>
+                                <input type="text" id="in-bil-murid" value="32 / 34" placeholder="30 / 32" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: KURIKULUM PSV KSSR SEMAKAN -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-purple-50 to-white border-b border-slate-100 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center">2</span>
+                    <h2 class="font-bold text-slate-800 text-sm sm:text-base">Kurikulum PSV (KSSR Semakan)</h2>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bidang Kegiatan Seni</label>
+                            <select id="in-bidang" onchange="updatePresetsDropdown()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold text-purple-700 focus:ring-2 focus:ring-purple-500 outline-none transition">
+                                <option value="Menggambar">1. Menggambar</option>
+                                <option value="Membuat Corak dan Rekaan">2. Membuat Corak dan Rekaan</option>
+                                <option value="Membentuk dan Membuat Binaan">3. Membentuk dan Membuat Binaan</option>
+                                <option value="Mengenal Kraf Tradisional">4. Mengenal Kraf Tradisional</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Teknik / Aktiviti Seni</label>
+                            <input type="text" id="in-teknik" value="Catan (Teknik Basah atas Basah)" placeholder="Contoh: Lukisan, Kolaj, Resis, Arca" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tajuk / Tema Karya</label>
+                        <input type="text" id="in-tajuk" value="Pemandangan Indah di Dasar Laut" placeholder="Masukkan tajuk karya murid..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+
+                    <!-- Preset SK & SP Selector -->
+                    <div class="p-3.5 bg-purple-50/70 rounded-xl border border-purple-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-600"></i>
+                                Pilihan Pantas DSKP (SK & SP)
+                            </label>
+                            <span id="preset-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-200/70 text-purple-800">Tahun 4 • Menggambar</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="preset-dskp-select" class="flex-1 px-3 py-2 rounded-xl border border-purple-200 text-xs bg-white text-slate-700 outline-none focus:ring-2 focus:ring-purple-500">
+                                <!-- Filled dynamically -->
+                            </select>
+                            <button type="button" onclick="applySelectedPreset()" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shrink-0 transition shadow-sm">
+                                Guna
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Standard Kandungan (SK)</label>
+                        <textarea id="in-sk" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-purple-500 outline-none">1.1 Bahasa Seni Visual
+2.1 Kemahiran Seni Visual
+3.1 Penghasilan Karya Kreatif</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Standard Pembelajaran (SP)</label>
+                        <textarea id="in-sp" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-purple-500 outline-none">1.1.1 Mengenal pasti dan menerangkan bahasa seni visual dalam bidang menggambar (catan).
+2.1.1 Mengaplikasikan pengetahuan bahasa seni visual melalui penerokaan media dan teknik.
+3.1.1 Menghasilkan karya kreatif dalam bidang menggambar berdasarkan tema.</textarea>
+                    </div>
+
+                    <!-- Objektif Pembelajaran -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">Objektif Pembelajaran (OP)</label>
+                            <button type="button" onclick="autoGenerateObjectives()" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                <i data-lucide="wand-2" class="w-3 h-3"></i> Auto-Jana OP & KK
+                            </button>
+                        </div>
+                        <textarea id="in-objektif" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">Pada akhir pengajaran dan pembelajaran, murid dapat:
+1. Menyatakan sekurang-kurangnya 3 unsur seni dan prinsip rekaan pada karya bertajuk "Pemandangan Indah di Dasar Laut".
+2. Menghasilkan karya kreatif menggunakan teknik Catan (Teknik Basah atas Basah) dengan kemas dan kreatif.</textarea>
+                    </div>
+
+                    <!-- Kriteria Kejayaan -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kriteria Kejayaan (KK)</label>
+                        <textarea id="in-kk" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">Murid berjaya sekiranya dapat:
+1. Mengecam bahasa seni visual (warna, ruang, kepelbagaian) semasa sesi penerokaan.
+2. Menghasilkan sebuah karya seni yang lengkap dan membuat apresiasi mudah terhadap karya sendiri.</textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: PERINCIAN AKTIVITI PdP -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-white border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">3</span>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">Aktiviti Pengajaran & Pembelajaran</h2>
+                    </div>
+                    <button type="button" onclick="generateActivitiesByBidang()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Jana Cadangan Aktiviti
+                    </button>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-800 mb-1">1. Set Induksi (5 Minit)</label>
+                        <textarea id="in-set-induksi" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">• Guru memaparkan contoh karya seni dan bersoal jawab dengan murid mengenai unsur warna, garisan dan bentuk yang terdapat pada gambar.
+• Guru mengaitkan jawapan murid dengan tajuk pelajaran hari ini.</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-800 mb-1">2. Langkah 1: Penerokaan Media & Teknik (15 Minit)</label>
+                        <textarea id="in-langkah-1" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">• Guru menunjuk cara penggunaan alat dan bahan serta demonstrasi teknik penghasilan karya.
+• Murid meneroka campuran warna dan kawalan air/media di atas kertas latihan secara berpandu.</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-800 mb-1">3. Langkah 2: Penghasilan Karya Kreatif (30 Minit)</label>
+                        <textarea id="in-langkah-2" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">• Murid menghasilkan karya seni mengikut kreativiti masing-masing berdasarkan tema yang ditetapkan.
+• Guru memantau, membimbing murid yang memerlukan bantuan serta menekankan aspek keselamatan dan kebersihan.</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-800 mb-1">4. Penutup / Apresiasi Seni (10 Minit)</label>
+                        <textarea id="in-penutup" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">• Murid mempamerkan hasil karya masing-masing (Gallery Walk) dan menceritakan pengalaman serta bahasa seni visual yang digunakan.
+• Guru membuat rumusan pelajaran dan murid mengemas peralatan seni.</textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: ALAT & BAHAN, EMK, KBAT & PBD -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-amber-50 to-white border-b border-slate-100 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center">4</span>
+                    <h2 class="font-bold text-slate-800 text-sm sm:text-base">Alat & Bahan, EMK, KBAT & PBD</h2>
+                </div>
+                <div class="p-5 space-y-5">
+
+                    <!-- Alat dan Bahan Checkboxes -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Alat dan Bahan (Pilih Pantas)</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="alat-checkboxes">
+                            <!-- Generated via JS for clean event handling -->
+                        </div>
+                        <div class="mt-2.5">
+                            <input type="text" id="in-alat-tambahan" placeholder="Alat / bahan tambahan lain (cth: Span, Palet, Surat Khabar Lama)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- EMK Checkboxes -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Elemen Merentas Kurikulum (EMK)</label>
+                        <div class="flex flex-wrap gap-2" id="emk-checkboxes">
+                            <!-- Generated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- KBAT & i-Think -->
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kemahiran Berfikir (KBAT)</label>
+                            <select id="in-kbat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                                <option value="Mengaplikasi & Mencipta">Mengaplikasi & Mencipta</option>
+                                <option value="Menganalisis & Menilai">Menganalisis & Menilai</option>
+                                <option value="Menjana Idea & Mencipta">Menjana Idea & Mencipta</option>
+                                <option value="Membanding Beza & Mengaplikasi">Membanding Beza & Mengaplikasi</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Peta Pemikiran i-Think</label>
+                            <select id="in-ithink" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                                <option value="Tiada">Tiada</option>
+                                <option value="Peta Bulatan (Circle Map)">Peta Bulatan (Circle Map)</option>
+                                <option value="Peta Buih (Bubble Map)">Peta Buih (Bubble Map)</option>
+                                <option value="Peta Buih Berganda (Double Bubble)">Peta Buih Berganda (Double Bubble)</option>
+                                <option value="Peta Pokok (Tree Map)">Peta Pokok (Tree Map)</option>
+                                <option value="Peta Alir (Flow Map)">Peta Alir (Flow Map)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pentaksiran Bilik Darjah (PBD) -->
+                    <div class="pt-3 border-t border-slate-100 space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">Kaedah Pentaksiran Bilik Darjah (PBD)</label>
+                            <div class="flex flex-wrap gap-2" id="pbd-checkboxes">
+                                <!-- Generated via JS -->
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sasaran Tahap Penguasaan (TP)</label>
+                            <div class="grid grid-cols-6 gap-1.5" id="tp-selector">
+                                <!-- TP1 to TP6 buttons -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: REFLEKSI PdP & PENGESAHAN -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-rose-50 to-white border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center">5</span>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">Refleksi PdP & Pengesahan</h2>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="insertReflectionTemplate('capai')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-semibold transition">
+                            + Templat Capai
+                        </button>
+                        <button type="button" onclick="insertReflectionTemplate('tangguh')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition">
+                            + Ditangguhkan
+                        </button>
+                    </div>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Refleksi Selepas PdP</label>
+                        <textarea id="in-refleksi" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">____ / ____ orang murid dapat mencapai objektif pembelajaran yang ditetapkan dan diberi latihan pengayaan.
+____ / ____ orang murid yang belum mencapai objektif diberi bimbingan susulan oleh guru.</textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyemak (Pentadbir)</label>
+                            <input type="text" id="in-pentadbir" placeholder="Contoh: Pn. Hajah Zaiton binti Ali" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jawatan Penyemak</label>
+                            <input type="text" id="in-jawatan-pentadbir" value="Guru Besar / GPK Pentadbiran" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE A4 DOCUMENT PREVIEW (7 cols on XL, 6 cols on LG) -->
+        <div id="preview-panel" class="hidden lg:block lg:col-span-6 xl:col-span-7 print-only-container">
+            <div class="sticky top-20 space-y-3">
+                <!-- Preview Header Info Bar -->
+                <div class="bg-slate-800 text-white px-4 py-2.5 rounded-2xl flex items-center justify-between text-xs shadow-md no-print">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
+                        <span class="font-semibold">Pratonton Langsung Dokumen Rasmi (Saiz A4)</span>
+                    </div>
+                    <span class="text-slate-300 hidden sm:inline">Dikemas kini secara automatik</span>
+                </div>
+
+                <!-- Scrollable Wrapper for A4 Sheet -->
+                <div class="preview-wrapper bg-slate-300/70 p-3 sm:p-6 rounded-2xl border border-slate-300 max-h-[calc(100vh-145px)] overflow-y-auto print-only-container">
+                    
+                    <!-- OFFICIAL A4 PAPER DOCUMENT -->
+                    <div id="rph-a4-document" class="a4-paper">
+                        
+                        <!-- Document Header with School Crest -->
+                        <div class="border-b-2 border-slate-900 pb-3 mb-3 flex items-center gap-4">
+                            <div class="w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-white p-0.5">
+                                <img id="prev-school-logo" src="logo.jpg" onerror="this.src='https://placehold.co/120x120/15803d/facc15?text=SKSC'" alt="Lencana Sekolah" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="flex-1 text-center pr-4">
+                                <p id="prev-sekolah" class="font-extrabold text-base uppercase tracking-wide text-slate-900 leading-tight">SEKOLAH KEBANGSAAN SERI CHANTEK</p>
+                                <p id="prev-daerah-negeri" class="font-semibold text-[11px] uppercase tracking-wider text-slate-700 mt-0.5">BATU PAHAT, JOHOR</p>
+                                <p id="prev-moto" class="italic font-semibold text-[10px] uppercase tracking-widest text-slate-600 mt-0.5">"HIDUP BERBAKTI"</p>
+                                <div class="mt-1.5 pt-1 border-t border-slate-300">
+                                    <h2 class="font-extrabold text-xs uppercase tracking-wider text-slate-900">RANCANGAN PENGAJARAN HARIAN (RPH) — PENDIDIKAN SENI VISUAL (KSSR SEMAKAN)</h2>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table 1: Maklumat Asas -->
+                        <table class="rph-table text-xs">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 16%;">MINGGU</th>
+                                    <td style="width: 34%;" id="prev-minggu">12</td>
+                                    <th style="width: 18%;">TARIKH / HARI</th>
+                                    <td style="width: 32%;" id="prev-tarikh-hari">-</td>
+                                </tr>
+                                <tr>
+                                    <th>KELAS / TAHUN</th>
+                                    <td id="prev-tahun-kelas">Tahun 4 (4 Ibnu Sina)</td>
+                                    <th>MASA</th>
+                                    <td id="prev-masa">08:40 - 09:40 Pagi</td>
+                                </tr>
+                                <tr>
+                                    <th>BIDANG</th>
+                                    <td id="prev-bidang" class="font-semibold">Menggambar</td>
+                                    <th>KEHADIRAN</th>
+                                    <td id="prev-bil-murid">32 / 34 orang murid</td>
+                                </tr>
+                                <tr>
+                                    <th>TEMA / TAJUK</th>
+                                    <td colspan="3" id="prev-tajuk-teknik" class="font-bold">Pemandangan Indah di Dasar Laut — (Teknik: Catan)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Table 2: Standard Kandungan, Standard Pembelajaran, Objektif & Kriteria Kejayaan -->
+                        <table class="rph-table text-xs">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 26%;">STANDARD KANDUNGAN (SK)</th>
+                                    <td id="prev-sk" class="whitespace-pre-line"></td>
+                                </tr>
+                                <tr>
+                                    <th>STANDARD PEMBELAJARAN (SP)</th>
+                                    <td id="prev-sp" class="whitespace-pre-line"></td>
+                                </tr>
+                                <tr>
+                                    <th>OBJEKTIF PEMBELAJARAN (OP)</th>
+                                    <td id="prev-objektif" class="whitespace-pre-line"></td>
+                                </tr>
+                                <tr>
+                                    <th>KRITERIA KEJAYAAN (KK)</th>
+                                    <td id="prev-kk" class="whitespace-pre-line"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Table 3: Aktiviti PdP -->
+                        <table class="rph-table text-xs">
+                            <thead>
+                                <tr>
+                                    <th colspan="2" class="text-center uppercase tracking-wider bg-slate-100">AKTIVITI PENGAJARAN DAN PEMBELAJARAN (PdP)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th style="width: 26%;">Set Induksi<br><span class="font-normal text-[10px] text-slate-600">(5 Minit)</span></th>
+                                    <td id="prev-set-induksi" class="whitespace-pre-line"></td>
+                                </tr>
+                                <tr>
+                                    <th>Langkah 1:<br>Penerokaan Media<br><span class="font-normal text-[10px] text-slate-600">(15 Minit)</span></th>
+                                    <td id="prev-langkah-1" class="whitespace-pre-line"></td>
+                                </tr>
+                                <tr>
+                                    <th>Langkah 2:<br>Penghasilan Karya<br><span class="font-normal text-[10px] text-slate-600">(30 Minit)</span></th>
+                                    <td id="prev-langkah-2" class="whitespace-pre-line"></td>
+                                </tr>
+                                <tr>
+                                    <th>Penutup / Apresiasi<br><span class="font-normal text-[10px] text-slate-600">(10 Minit)</span></th>
+                                    <td id="prev-penutup" class="whitespace-pre-line"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Table 4: Elemen Kurikulum, BBM & PBD -->
+                        <table class="rph-table text-xs avoid-break">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 26%;">ALAT & BAHAN / BBM</th>
+                                    <td colspan="3" id="prev-alat">Kertas Lukisan, Warna Air, Berus Lukisan</td>
+                                </tr>
+                                <tr>
+                                    <th>EMK</th>
+                                    <td style="width: 24%;" id="prev-emk">Kreativiti dan Inovasi</td>
+                                    <th style="width: 20%;">KBAT / i-THINK</th>
+                                    <td style="width: 30%;" id="prev-kbat-ithink">Mengaplikasi & Mencipta / Tiada</td>
+                                </tr>
+                                <tr>
+                                    <th>PENTAKSIRAN (PBD)</th>
+                                    <td id="prev-pbd">Hasil Karya, Pemerhatian</td>
+                                    <th>TAHAP PENGUASAAN</th>
+                                    <td id="prev-tp" class="font-semibold">TP 3, TP 4</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Table 5: Refleksi -->
+                        <table class="rph-table text-xs avoid-break">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 26%;">REFLEKSI / IMPAK</th>
+                                    <td id="prev-refleksi" class="whitespace-pre-line min-h-[48px]"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Signature Footer Block -->
+                        <div class="grid grid-cols-2 gap-12 mt-8 pt-2 text-xs avoid-break">
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-12">Disediakan oleh:</p>
+                                <div class="border-t border-slate-800 pt-1.5">
+                                    <p id="prev-sign-guru" class="font-bold uppercase text-slate-900">NAMA GURU</p>
+                                    <p class="text-[11px] text-slate-600">Guru Mata Pelajaran Pendidikan Seni Visual</p>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-12">Disemak / Disahkan oleh:</p>
+                                <div class="border-t border-slate-800 pt-1.5">
+                                    <p id="prev-sign-pentadbir" class="font-bold uppercase text-slate-900">........................................................................</p>
+                                    <p id="prev-sign-jawatan" class="text-[11px] text-slate-600">Guru Besar / GPK Pentadbiran</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- A4 Document Copyright Footer -->
+                        <div class="mt-6 pt-2 border-t border-slate-300 flex items-center justify-between text-[9.5px] text-slate-500 avoid-break">
+                            <span>Sistem e-RPH Pendidikan Seni Visual (KSSR Semakan)</span>
+                            <span class="font-semibold text-slate-700">Hak Cipta Terpelihara &copy; <span class="copyright-year">2026</span> Unit ICT SK Seri Chantek</span>
+                        </div>
+
+                    </div>
+                    <!-- END A4 PAPER -->
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MAIN WORKSPACE: TAB 2 (RUJUKAN DSKP & RPT PENDIDIKAN MUZIK TAHUN 1 - 6) -->
+    <section id="muzik-workspace" class="hidden max-w-[1440px] mx-auto p-4 sm:p-6 space-y-5">
+
+        <!-- Printable Official School Header (Shown on Print when Muzik Tab is Active) -->
+        <div id="muzik-print-header" class="hidden print:flex border-b-2 border-slate-900 pb-3 mb-4 items-center gap-4">
+            <div class="w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-white p-0.5">
+                <img id="muzik-print-logo" src="logo.jpg" onerror="this.src='https://placehold.co/120x120/15803d/facc15?text=SKSC'" alt="Lencana Sekolah" class="w-full h-full object-cover rounded">
+            </div>
+            <div class="flex-1 text-center pr-4">
+                <p id="muzik-print-sekolah" class="font-extrabold text-base uppercase tracking-wide text-slate-900">SEKOLAH KEBANGSAAN SERI CHANTEK</p>
+                <p id="muzik-print-daerah" class="font-semibold text-[11px] uppercase tracking-wider text-slate-700">BATU PAHAT, JOHOR • "HIDUP BERBAKTI"</p>
+                <div class="mt-1.5 pt-1 border-t border-slate-300">
+                    <h2 id="muzik-print-title" class="font-extrabold text-xs uppercase tracking-wider text-slate-900">DOKUMEN STANDARD KURIKULUM DAN PENTAKSIRAN (DSKP) & RPT PENDIDIKAN MUZIK — TAHUN 1</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner & Year Selector Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 no-print">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="music-4" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-extrabold text-slate-900 text-lg sm:text-xl">DSKP & Rancangan Pengajaran Tahunan (RPT) Pendidikan Muzik</h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">KSSR Semakan</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Rujukan lengkap Modul 1.0 – 5.0, Tahap Penguasaan (TP 1–6) dan RPT Mingguan Tahun 1 hingga Tahun 6.</p>
+                    </div>
+                </div>
+
+                <!-- Sub-View Toggle (DSKP vs RPT) -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-center shrink-0">
+                    <button id="muzik-subtab-dskp" onclick="switchMuzikSubTab('dskp')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-600 text-white shadow-sm flex items-center gap-1.5 transition">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5"></i> DSKP (Modul, SK & SP)
+                    </button>
+                    <button id="muzik-subtab-rpt" onclick="switchMuzikSubTab('rpt')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> RPT Mingguan (M1–M36)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Year Selector Buttons (Tahun 1 - Tahun 6) -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Pilih Tahun Persekolahan:</label>
+                <div id="muzik-year-buttons" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Search & Modul Filter Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+                <div class="md:col-span-7 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="muzik-search-input" oninput="renderMuzikContent()" placeholder="Cari kod SK/SP, topik (cth: rekoder, perkusi, notasi, ghazal, minggu 10)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
+                </div>
+                <div class="md:col-span-5">
+                    <select id="muzik-modul-filter" onchange="renderMuzikContent()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold text-slate-700 focus:ring-2 focus:ring-teal-500 outline-none transition">
+                        <option value="ALL">Semua Modul (Modul 1.0 – Modul 5.0)</option>
+                        <option value="1.0">Modul 1.0: Bahasa Muzik</option>
+                        <option value="2.0">Modul 2.0: Kemahiran Muzik</option>
+                        <option value="3.0">Modul 3.0: Penghasilan Muzik</option>
+                        <option value="4.0">Modul 4.0: Apresiasi Muzik</option>
+                        <option value="5.0">Modul 5.0: Projek Seni Muzik</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Year Summary Strip -->
+        <div id="muzik-year-overview" class="bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- VIEW A: DSKP PENDIDIKAN MUZIK CONTAINER -->
+        <div id="muzik-dskp-view" class="space-y-5">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- VIEW B: RPT MINGGUAN PENDIDIKAN MUZIK CONTAINER -->
+        <div id="muzik-rpt-view" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- Printable Footer for Muzik DSKP / RPT -->
+        <div class="hidden print:flex mt-6 pt-2 border-t border-slate-300 items-center justify-between text-[9.5px] text-slate-500 avoid-break">
+            <span>Rujukan DSKP &amp; RPT Pendidikan Muzik (KSSR Semakan)</span>
+            <span class="font-semibold text-slate-700">Hak Cipta Terpelihara &copy; <span class="copyright-year">2026</span> Unit ICT SK Seri Chantek</span>
+        </div>
+
+    </section>
+
+    <!-- MAIN APPLICATION FOOTER (VISIBLE ON BOTH TABS) -->
+    <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 pb-8 pt-2 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-2 font-semibold text-slate-800">
+                <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <span>Hak Cipta Terpelihara &copy; <span class="copyright-year">2026</span> Unit ICT SK Seri Chantek</span>
+            </div>
+            <p class="text-[11px] text-slate-500 text-center sm:text-right">
+                Sekolah Kebangsaan Seri Chantek, Batu Pahat, Johor • <span class="italic font-medium">"HIDUP BERBAKTI"</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. DEFAULT CONSTANTS & APPLICATION STATE
+        // ==========================================
+        const DEFAULT_LOGO_SRC = "logo.jpg";
+        const LOGO_STORAGE_KEY = "sksc_erph_school_logo_v1";
+        const STORAGE_KEY = "sksc_erph_psv_records_v1";
+
+        let currentRphId = null;
+        let activeMainTab = "psv";
+        let selectedMuzikYear = "Tahun 1";
+        let selectedMuzikSubTab = "dskp";
+
+        let selectedAlat = ["Kertas Lukisan", "Warna Air", "Berus Lukisan"];
+        let selectedEmk = ["Kreativiti dan Inovasi"];
+        let selectedPbd = ["Hasil Karya", "Pemerhatian"];
+        let selectedTp = ["TP 3", "TP 4"];
+
+        // ==========================================
+        // 0B. GLOBAL NAVIGATION & TAB HANDLERS
+        // ==========================================
+        function switchMainTab(tab) {
+            activeMainTab = tab;
+            const psvWorkspace = document.getElementById("psv-workspace");
+            const muzikWorkspace = document.getElementById("muzik-workspace");
+            const psvToolbar = document.getElementById("psv-toolbar-actions");
+            const muzikToolbar = document.getElementById("muzik-toolbar-actions");
+            const psvMobileSubtabs = document.getElementById("psv-mobile-subtabs");
+            const tabPsv = document.getElementById("main-tab-psv");
+            const tabMuzik = document.getElementById("main-tab-muzik");
+
+            if (tab === "psv") {
+                if (psvWorkspace) psvWorkspace.classList.remove("hidden");
+                if (muzikWorkspace) muzikWorkspace.classList.add("hidden");
+                if (psvToolbar) {
+                    psvToolbar.classList.remove("hidden");
+                    psvToolbar.classList.add("flex");
+                }
+                if (muzikToolbar) {
+                    muzikToolbar.classList.add("hidden");
+                    muzikToolbar.classList.remove("flex");
+                }
+                if (psvMobileSubtabs) psvMobileSubtabs.classList.remove("hidden");
+
+                if (tabPsv) {
+                    tabPsv.className = "flex-1 lg:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2 transition";
+                }
+                if (tabMuzik) {
+                    tabMuzik.className = "flex-1 lg:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition";
+                }
+            } else {
+                if (psvWorkspace) psvWorkspace.classList.add("hidden");
+                if (muzikWorkspace) muzikWorkspace.classList.remove("hidden");
+                if (psvToolbar) {
+                    psvToolbar.classList.add("hidden");
+                    psvToolbar.classList.remove("flex");
+                }
+                if (muzikToolbar) {
+                    muzikToolbar.classList.remove("hidden");
+                    muzikToolbar.classList.add("flex");
+                }
+                if (psvMobileSubtabs) psvMobileSubtabs.classList.add("hidden");
+
+                if (tabMuzik) {
+                    tabMuzik.className = "flex-1 lg:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-teal-700 shadow-sm flex items-center justify-center gap-2 transition";
+                }
+                if (tabPsv) {
+                    tabPsv.className = "flex-1 lg:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition";
+                }
+
+                if (typeof renderMuzikYearButtons === "function") renderMuzikYearButtons();
+                if (typeof renderMuzikContent === "function") renderMuzikContent();
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchMobileTab(view) {
+            const formPanel = document.getElementById("form-panel");
+            const previewPanel = document.getElementById("preview-panel");
+            const btnForm = document.getElementById("tab-btn-form");
+            const btnPreview = document.getElementById("tab-btn-preview");
+
+            if (view === "form") {
+                if (formPanel) formPanel.classList.remove("hidden");
+                if (previewPanel) previewPanel.classList.add("hidden");
+                if (btnForm) btnForm.className = "py-2.5 text-xs font-bold text-indigo-700 border-b-2 border-indigo-600 bg-white flex items-center justify-center gap-1.5";
+                if (btnPreview) btnPreview.className = "py-2.5 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5";
+            } else {
+                if (formPanel) formPanel.classList.add("hidden");
+                if (previewPanel) previewPanel.classList.remove("hidden");
+                if (btnPreview) btnPreview.className = "py-2.5 text-xs font-bold text-indigo-700 border-b-2 border-indigo-600 bg-white flex items-center justify-center gap-1.5";
+                if (btnForm) btnForm.className = "py-2.5 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5";
+            }
+        }
+
+        function switchMuzikSubTab(subtab) {
+            selectedMuzikSubTab = subtab;
+            const dskpView = document.getElementById("muzik-dskp-view");
+            const rptView = document.getElementById("muzik-rpt-view");
+            const btnDskp = document.getElementById("muzik-subtab-dskp");
+            const btnRpt = document.getElementById("muzik-subtab-rpt");
+
+            if (subtab === "dskp") {
+                if (dskpView) dskpView.classList.remove("hidden");
+                if (rptView) rptView.classList.add("hidden");
+                if (btnDskp) btnDskp.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-600 text-white shadow-sm flex items-center gap-1.5 transition";
+                if (btnRpt) btnRpt.className = "px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition";
+            } else {
+                if (dskpView) dskpView.classList.add("hidden");
+                if (rptView) rptView.classList.remove("hidden");
+                if (btnRpt) btnRpt.className = "px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-600 text-white shadow-sm flex items-center gap-1.5 transition";
+                if (btnDskp) btnDskp.className = "px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition";
+            }
+
+            if (typeof renderMuzikContent === "function") renderMuzikContent();
+        }
+
+        // Explicitly bind tab switchers to window so inline onclick handlers always resolve
+        window.switchMainTab = switchMainTab;
+        window.switchMobileTab = switchMobileTab;
+        window.switchMuzikSubTab = switchMuzikSubTab;
+
+        // ==========================================
+        // 1. DATA KURIKULUM PSV KSSR SEMAKAN (PRESETS)
+        // ==========================================
+        const PSV_DSKP_PRESETS = {
+            "Menggambar": [
+                {
+                    label: "Lukisan — Garisan, Rupa & Ruang",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.1 Mengenal pasti dan menerangkan bahasa seni visual dalam bidang menggambar (lukisan).\n2.1.1 Mengaplikasikan pengetahuan bahasa seni visual melalui penerokaan media kering.\n3.1.1 Menghasilkan karya kreatif lukisan menggunakan teknik garisan selari dan silang pangkah."
+                },
+                {
+                    label: "Catan — Basah atas Basah / Basah atas Kering",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.1 Mengenal pasti dan menerangkan bahasa seni visual dalam bidang menggambar (catan).\n2.1.1 Mengaplikasikan pengetahuan bahasa seni visual melalui penerokaan media basah.\n3.1.1 Menghasilkan karya kreatif catan dengan menekankan ton warna dan ruang."
+                },
+                {
+                    label: "Kolaj & Montaj — Kepelbagaian & Kesatuan",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif\n4.1 Penghayatan Karya Seni Visual",
+                    sp: "1.1.1 Menjelaskan bahasa seni visual (jalinan, rupa, kepelbagaian) dalam aktiviti kolaj.\n2.1.1 Meneroka teknik koyakan, guntingan dan tampalan bahan pelbagai tekstur.\n3.1.1 Menghasilkan karya kolaj bertema yang kreatif dan kemas.\n4.1.1 Mempamerkan dan menceritakan hasil karya sendiri."
+                },
+                {
+                    label: "Poster — Tipografi, Imbangan & Penegasan",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.1 Mengenal pasti unsur seni dan prinsip rekaan dalam penghasilan poster.\n2.1.1 Mengaplikasikan kemahiran reka letak tipografi dan ilustrasi.\n3.1.1 Menghasilkan poster bermesej dengan penegasan yang jelas."
+                }
+            ],
+            "Membuat Corak dan Rekaan": [
+                {
+                    label: "Resis — Krayon & Warna Air (Corak Tidak Terancang)",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.2 Mengenal pasti bahasa seni visual dalam bidang membuat corak dan rekaan (resis).\n2.1.2 Meneroka sifat penolakan bahan lilin/krayon terhadap warna air.\n3.1.2 Menghasilkan corak resis untuk dijadikan hiasan produk berfungsi."
+                },
+                {
+                    label: "Capan — Bahan Alam / Buatan Manusia",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.2 Menerangkan unsur rupa, jalinan, harmoni dan ritma dalam aktiviti capan.\n2.1.2 Mengaplikasikan teknik capan menggunakan bahan semula jadi (pelepah pisang/bendi).\n3.1.2 Menghasilkan corak terancang berulang yang kemas."
+                },
+                {
+                    label: "Lipatan dan Guntingan — Corak Terancang",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.2 Mengenal pasti rupa positif dan negatif serta imbangan simetri.\n2.1.2 Meneroka teknik lipatan dan guntingan kertas warna.\n3.1.2 Menghasilkan corak lipatan dan guntingan yang harmoni."
+                }
+            ],
+            "Membentuk dan Membuat Binaan": [
+                {
+                    label: "Arca Mobail — Keseimbangan & Pergerakan",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.3 Mengenal pasti bahasa seni visual (bentuk, ruang, imbangan) dalam penghasilan arca mobail.\n2.1.3 Meneroka bahan terbuang untuk menghasilkan binaan yang seimbang.\n3.1.3 Menghasilkan arca mobail bertema yang boleh bergerak bebas."
+                },
+                {
+                    label: "Diorama — Ruang Tiga Dimensi",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.3 Menjelaskan ruang hadapan, tengah dan belakang dalam binaan diorama.\n2.1.3 Mengaplikasikan teknik guntingan, lipatan dan cantuman.\n3.1.3 Menghasilkan diorama bertemakan alam sekitar dengan kreatif."
+                },
+                {
+                    label: "Topeng Muka — Bentuk & Ekspresi",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.3 Mengenal pasti bentuk, jalinan dan imbangan pada topeng serkup/muka.\n2.1.3 Meneroka bahan hiasan untuk menonjolkan karakter.\n3.1.3 Menghasilkan topeng yang kemas dan selesa dipakai."
+                }
+            ],
+            "Mengenal Kraf Tradisional": [
+                {
+                    label: "Batik — Corak Flora & Motif Tradisional",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif\n4.1 Penghayatan Karya Seni Visual",
+                    sp: "1.1.4 Mengenal pasti motif dan bahasa seni visual dalam seni batik tradisional.\n2.1.4 Mengaplikasikan teknik resis sebagai simulasi cantingan batik.\n3.1.4 Menghasilkan rekaan corak batik berunsurkan flora Malaysia.\n4.1.1 Menghargai warisan kraf tradisional tempatan."
+                },
+                {
+                    label: "Anyaman — Kelarai Tapak Catur / Mata Bilis",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.4 Mengenal pasti jalinan tampak dan sentuh serta prinsip kontra dalam anyaman.\n2.1.4 Meneroka teknik selang-seli menggunakan jalur kertas warna.\n3.1.4 Menghasilkan anyaman kelarai yang kemas dan mengikut susunan."
+                },
+                {
+                    label: "Tembikar — Teknik Lingkaran / Picitan",
+                    sk: "1.1 Bahasa Seni Visual\n2.1 Kemahiran Seni Visual\n3.1 Penghasilan Karya Kreatif",
+                    sp: "1.1.4 Menerangkan bentuk dan ragam hias pada tembikar tradisional.\n2.1.4 Meneroka teknik picitan dan lingkaran menggunakan tanah liat/plastisin.\n3.1.4 Menghasilkan model tembikar yang stabil dan berhias."
+                }
+            ]
+        };
+
+        const ALAT_OPTIONS = [
+            "Kertas Lukisan", "Pensel & Pemadam", "Warna Air", "Berus Lukisan",
+            "Krayon / Oil Pastel", "Pensel Warna", "Gunting", "Gam",
+            "Kertas Warna", "Bahan Terbuang", "Plastisin / Tanah Liat", "Palet & Bekas Air"
+        ];
+
+        const EMK_OPTIONS = [
+            "Kreativiti dan Inovasi", "Kelestarian Alam Sekitar", "Nilai Murni",
+            "Keusahawanan", "TMK / Digital", "Patriotisme", "Bahasa"
+        ];
+
+        const PBD_OPTIONS = [
+            "Hasil Karya", "Pemerhatian", "Lisan / Apresiasi", "Senarai Semak", "Soal Jawab"
+        ];
+
+        const TP_OPTIONS = ["TP 1", "TP 2", "TP 3", "TP 4", "TP 5", "TP 6"];
+
+        // ==========================================
+        // 2. DATA DSKP & RPT PENDIDIKAN MUZIK (TAHUN 1 - 6)
+        // ==========================================
+        const MUZIK_DSKP_DATA = {
+            "Tahun 1": {
+                tema: "Asas Penerokaan Bunyi, Irama & Nyanyian Muzikal",
+                ringkasan: "Fokus kepada kesedaran bunyi persekitaran, postur nyanyian yang betul, permainan perkusi badan dan alat perkusi tidak berpic mengikut detik lagu.",
+                modul: [
+                    {
+                        kod: "1.0", nama: "Modul 1.0: Bahasa Muzik", warna: "indigo",
+                        sk: "1.1 Pengenalan Bahasa Muzik (Pic, Dinamik, Tempo, Warna Ton)",
+                        sp: [
+                            "1.1.1 Mengenal dan membezakan pic tinggi dan pic rendah melalui aktiviti mendengar.",
+                            "1.1.2 Mengenal dan membezakan dinamik kuat (f) dan lembut (p).",
+                            "1.1.3 Mengenal dan membezakan tempo cepat dan tempo lambat.",
+                            "1.1.4 Mengenal warna ton suara manusia (lelaki, perempuan, kanak-kanak) dan bunyi alam."
+                        ],
+                        tp: "TP 1: Mengecam bunyi asas • TP 3: Membezakan pic/tempo semasa mendengar • TP 6: Mengaplikasi elemen muzik secara konsisten dalam persembahan."
+                    },
+                    {
+                        kod: "2.0", nama: "Modul 2.0: Kemahiran Muzik", warna: "teal",
+                        sk: "2.1 Nyanyian • 2.2 Permainan Alat Perkusi • 2.3 Gerakan Mengikut Muzik",
+                        sp: [
+                            "2.1.1 Menyanyi dengan postur badan dan pernafasan yang betul.",
+                            "2.1.2 Menyanyi dengan sebutan huruf vokal yang jelas dan pic yang tepat.",
+                            "2.2.1 Memainkan alat perkusi (kastenet, kerincing, kayu tik-tok) mengikut detik lagu.",
+                            "2.3.1 Melakukan gerakan kreatif berdasarkan lirik, tempo dan dinamik muzik."
+                        ],
+                        tp: "TP 2: Menyanyi/memainkan perkusi dengan bimbingan • TP 4: Mengekalkan tempo & postur dengan tepat • TP 6: Memimpin rakan dalam ensembel perkusi."
+                    },
+                    {
+                        kod: "3.0", nama: "Modul 3.0: Penghasilan Muzik", warna: "amber",
+                        sk: "3.1 Penghasilan Idea Muzikal Kreatif",
+                        sp: [
+                            "3.1.1 Menghasilkan pelbagai kesan bunyi menggunakan suara dan perkusi badan.",
+                            "3.1.2 Mencipta corak irama mudah menggunakan ikon gambar/simbol."
+                        ],
+                        tp: "TP 3: Menghasilkan bunyi mengikut situasi • TP 5: Mencipta corak irama kreatif secara berkumpulan."
+                    },
+                    {
+                        kod: "4.0", nama: "Modul 4.0: Apresiasi Muzik", warna: "purple",
+                        sk: "4.1 Penghayatan Karya Muzik",
+                        sp: [
+                            "4.1.1 Mengenal pasti muzik masyarakat Malaysia (lagu rakyat dan lagu kanak-kanak tradisional)."
+                        ],
+                        tp: "TP 3: Menyatakan perasaan terhadap muzik yang didengar • TP 5: Menghubungkaitkan lagu rakyat dengan budaya setempat."
+                    },
+                    {
+                        kod: "5.0", nama: "Modul 5.0: Projek Seni Muzik", warna: "rose",
+                        sk: "5.1 Persembahan Muzik (Penggal 1 & Penggal 2)",
+                        sp: [
+                            "5.1.1 Merancang dan membuat persembahan muzik secara berkumpulan di dalam kelas.",
+                            "5.1.2 Mengamalkan nilai kerjasama, disiplin dan etika penonton."
+                        ],
+                        tp: "TP 4: Mengambil bahagian aktif dalam projek • TP 6: Membuat persembahan ekspresif dan berdisiplin."
+                    }
+                ],
+                rpt: [
+                    { minggu: "M1 – M4", unit: "Unit 1: Seni Bermula Di Sini", modul: "1.0 & 2.0", sp: "1.1.4, 2.1.1", aktiviti: "Meneroka warna ton suara, latihan postur duduk dan berdiri serta menyanyi lagu 'Selamat Pagi'." },
+                    { minggu: "M5 – M8", unit: "Unit 2: Jari Menari, Tangan Bertepuk", modul: "1.0 & 2.0", sp: "1.1.3, 2.2.1", aktiviti: "Mengenal tempo cepat dan lambat melalui tepukan detik lagu dan perkusi badan." },
+                    { minggu: "M9 – M12", unit: "Unit 3: La La La Bonekaku Bernyanyi", modul: "1.0 & 2.0", sp: "1.1.1, 2.1.2", aktiviti: "Latihan sebutan vokal (a, e, i, o, u) dan membezakan pic tinggi serta pic rendah." },
+                    { minggu: "M13 – M16", unit: "Unit 4: Cantik Batik", modul: "2.0 & 4.0", sp: "2.2.1, 4.1.1", aktiviti: "Memainkan kastenet dan kerincing mengikut detik lagu rakyat tempatan." },
+                    { minggu: "M17 – M18", unit: "Projek Seni Muzik Penggal 1", modul: "5.0", sp: "5.1.1, 5.1.2", aktiviti: "Persembahan nyanyian dan perkusi berkumpulan bertemakan 'Ceria Bersama Muzik'." },
+                    { minggu: "M19 – M23", unit: "Unit 5: Tik Tok Tik, Lukis Di Udara", modul: "1.0 & 3.0", sp: "1.1.2, 3.1.1", aktiviti: "Meneroka dinamik kuat (f) dan lembut (p) serta mencipta kesan bunyi hujan dan angin." },
+                    { minggu: "M24 – M28", unit: "Unit 6: Satu, Dua, Tiga, Dayung!", modul: "2.0 & 3.0", sp: "2.3.1, 3.1.2", aktiviti: "Gerakan kreatif mengikut lirik lagu dan menyusun ikon corak irama 4 detik." },
+                    { minggu: "M29 – M33", unit: "Unit 7: Detik Masa & Taman Mini", modul: "2.0 & 4.0", sp: "2.1.2, 2.2.1, 4.1.1", aktiviti: "Ensembel nyanyian berpic tepat diiringi alat perkusi kompang/tamborin." },
+                    { minggu: "M34 – M36", unit: "Projek Seni Muzik Penggal 2", modul: "5.0", sp: "5.1.1, 5.1.2", aktiviti: "Persembahan akhir tahun gabungan nyanyian, gerakan dan permainan alat perkusi." }
+                ]
+            },
+            "Tahun 2": {
+                tema: "Pengukuhan Corak Irama, Solfa & Permainan Perkusi",
+                ringkasan: "Memperkenalkan isyarat tangan Curwen (Do, Re, Mi), simbol notasi asas (krocet & kuaver) serta koordinasi permainan alat perkusi berirama.",
+                modul: [
+                    {
+                        kod: "1.0", nama: "Modul 1.0: Bahasa Muzik", warna: "indigo",
+                        sk: "1.1 Elemen Muzik & Pengenalan Solfa Asas",
+                        sp: [
+                            "1.1.1 Mengenal dan membezakan pic tinggi, sederhana dan rendah (Solfa Do, Re, Mi).",
+                            "1.1.2 Mengenal perubahan tempo (cepat – lambat) dan dinamik dalam lagu.",
+                            "1.1.3 Mengenal simbol krocet (ta) dan pasangan kuaver (ti-ti)."
+                        ],
+                        tp: "TP 2: Mengecam simbol irama asas • TP 4: Membaca corak irama krocet & kuaver dengan tepat."
+                    },
+                    {
+                        kod: "2.0", nama: "Modul 2.0: Kemahiran Muzik", warna: "teal",
+                        sk: "2.1 Nyanyian • 2.2 Permainan Alat Perkusi • 2.3 Gerakan Kreatif",
+                        sp: [
+                            "2.1.1 Menyanyi dengan teknik pernafasan dan artikulasi yang betul.",
+                            "2.1.2 Menyanyi lagu dalam tempo cepat dan lambat dengan pic tepat.",
+                            "2.2.1 Memainkan alat perkusi mengikut corak irama yang ditetapkan.",
+                            "2.3.1 Merancang dan melakukan gerakan kreatif berdasarkan bentuk lagu (AB)."
+                        ],
+                        tp: "TP 3: Memainkan perkusi mengikut skor ikon • TP 6: Menyanyi dan bermain perkusi dengan ekspresi."
+                    },
+                    {
+                        kod: "3.0", nama: "Modul 3.0: Penghasilan Muzik", warna: "amber",
+                        sk: "3.1 Penciptaan Melodi & Corak Irama Mudah",
+                        sp: [
+                            "3.1.1 Mencipta corak irama mudah menggunakan krocet dan kuaver.",
+                            "3.1.2 Mencipta melodi mudah menggunakan pic Do, Re, Mi."
+                        ],
+                        tp: "TP 4: Menyusun corak irama 4 bar • TP 6: Mempersembahkan ciptaan melodi sendiri."
+                    },
+                    {
+                        kod: "4.0", nama: "Modul 4.0: Apresiasi Muzik", warna: "purple",
+                        sk: "4.1 Penghayatan Muzik Tradisional Malaysia",
+                        sp: [
+                            "4.1.1 Mengenal pasti alat muzik tradisional (kompang, angklung, sape) berdasarkan bunyi dan rupa."
+                        ],
+                        tp: "TP 3: Menamakan alat muzik tradisional • TP 5: Menghuraikan cara alat muzik dimainkan."
+                    },
+                    {
+                        kod: "5.0", nama: "Modul 5.0: Projek Seni Muzik", warna: "rose",
+                        sk: "5.1 Persembahan Muzik Berkumpulan",
+                        sp: [
+                            "5.1.1 Membuat persembahan muzik secara berkumpulan berdasarkan tema.",
+                            "5.1.2 Menunjukkan disiplin dan kerjasama semasa latihan dan persembahan."
+                        ],
+                        tp: "TP 5: Bekerjasama menjayakan persembahan • TP 6: Menunjukkan daya kepimpinan seni."
+                    }
+                ],
+                rpt: [
+                    { minggu: "M1 – M5", unit: "Unit 1: Hari Minggu Bersama Keluarga", modul: "1.0 & 2.0", sp: "1.1.1, 2.1.1", aktiviti: "Nyanyian lagu bertema kekeluargaan dengan latihan pernafasan dan isyarat solfa Do-Re-Mi." },
+                    { minggu: "M6 – M10", unit: "Unit 2: Jalan-Jalan Ke Taman", modul: "1.0 & 2.0", sp: "1.1.3, 2.2.1", aktiviti: "Membaca dan menepuk corak irama krocet (ta) dan kuaver (ti-ti) menggunakan tamborin." },
+                    { minggu: "M11 – M15", unit: "Unit 3: Segar dan Sihat", modul: "2.0 & 3.0", sp: "2.3.1, 3.1.1", aktiviti: "Gerakan kreatif mengikut bentuk lagu AB dan penciptaan corak irama 4 detik." },
+                    { minggu: "M16 – M18", unit: "Projek Seni Muzik Penggal 1", modul: "5.0", sp: "5.1.1, 5.1.2", aktiviti: "Persembahan ensembel perkusi dan nyanyian berkumpulan." },
+                    { minggu: "M19 – M24", unit: "Unit 4: Mari Bermain", modul: "1.0 & 4.0", sp: "1.1.2, 4.1.1", aktiviti: "Mengenal alat muzik kompang dan angklung serta menghayati muzik rakyat." },
+                    { minggu: "M25 – M30", unit: "Unit 5: Cita-Citaku", modul: "2.0 & 3.0", sp: "2.1.2, 3.1.2", aktiviti: "Mencipta melodi pendek 3 pic (Do, Re, Mi) dan nyanyian berpic tepat." },
+                    { minggu: "M31 – M36", unit: "Unit 6: Indahnya Alam & Projek Akhir", modul: "4.0 & 5.0", sp: "4.1.1, 5.1.1", aktiviti: "Apresiasi muzik alam dan persembahan muzikal mini akhir tahun." }
+                ]
+            },
+            "Tahun 3": {
+                tema: "Asas Notasi Baluk, Rekoder Permulaan & Nyanyian Harmoni Mudah",
+                ringkasan: "Peralihan kepada notasi muzik standard pada baluk (klef trebel), pengenalan penjarian asas rekoder (not B, A, G) dan nyanyian pusingan.",
+                modul: [
+                    {
+                        kod: "1.0", nama: "Modul 1.0: Bahasa Muzik", warna: "indigo",
+                        sk: "1.1 Notasi Muzik (Klef Trebel, Baluk, Not B, A, G)",
+                        sp: [
+                            "1.1.1 Membaca dan menulis simbol muzik (klef trebel, garis baluk, bar, garis penamat).",
+                            "1.1.2 Mengenal dan menulis not B, A dan G pada baluk.",
+                            "1.1.3 Mengenal nilai not semibrif, minim, krocet dan kuaver serta tanda rehatnya."
+                        ],
+                        tp: "TP 2: Menulis simbol klef trebel • TP 4: Membaca not B, A, G pada baluk dengan tepat."
+                    },
+                    {
+                        kod: "2.0", nama: "Modul 2.0: Kemahiran Muzik", warna: "teal",
+                        sk: "2.1 Nyanyian • 2.2 Permainan Perkusi • 2.4 Rekoder Permulaan",
+                        sp: [
+                            "2.1.1 Menyanyi lagu pusingan (round) dengan pic dan tempo yang betul.",
+                            "2.2.1 Memainkan alat perkusi mengikut skor corak irama.",
+                            "2.4.1 Mengenal bahagian rekoder, penjagaan dan postur meniup rekoder.",
+                            "2.4.2 Memainkan not B, A dan G pada rekoder dengan teknik pernafasan dan perlidahan ('tu') yang betul."
+                        ],
+                        tp: "TP 3: Meniup not B, A, G secara berasingan • TP 6: Memainkan melodi mudah pada rekoder dengan ton bersih."
+                    },
+                    {
+                        kod: "3.0", nama: "Modul 3.0: Penghasilan Muzik", warna: "amber",
+                        sk: "3.1 Penciptaan Corak Irama & Melodi",
+                        sp: [
+                            "3.1.1 Mencipta corak irama dalam meter 2/4 dan 4/4.",
+                            "3.1.2 Mencipta melodi mudah menggunakan not B, A dan G."
+                        ],
+                        tp: "TP 4: Menulis ciptaan melodi 2 bar • TP 6: Memainkan ciptaan melodi menggunakan rekoder."
+                    },
+                    {
+                        kod: "4.0", nama: "Modul 4.0: Apresiasi Muzik", warna: "purple",
+                        sk: "4.1 Penghayatan Muzik Tradisional & Klasik",
+                        sp: [
+                            "4.1.1 Memberi ulasan mudah terhadap muzik ensembel tradisional Malaysia (Caklempong / Wayang Kulit)."
+                        ],
+                        tp: "TP 3: Mengenal pasti ensemble tradisional • TP 5: Menghuraikan fungsi muzik dalam persembahan budaya."
+                    },
+                    {
+                        kod: "5.0", nama: "Modul 5.0: Projek Seni Muzik", warna: "rose",
+                        sk: "5.1 Persembahan Ensembel Kecil",
+                        sp: [
+                            "5.1.1 Merancang dan mempersembahkan ensembel gabungan nyanyian, rekoder dan perkusi."
+                        ],
+                        tp: "TP 5: Bekerjasama dalam kumpulan ensembel • TP 6: Persembahan bersepadu yang kemas dan harmoni."
+                    }
+                ],
+                rpt: [
+                    { minggu: "M1 – M5", unit: "Unit 1: Sekolahku Ceria", modul: "1.0 & 2.0", sp: "1.1.1, 2.1.1", aktiviti: "Pengenalan klef trebel dan garis baluk serta nyanyian lagu sekolah." },
+                    { minggu: "M6 – M10", unit: "Unit 2: Buah-Buahan Tempatan", modul: "1.0 & 2.0", sp: "1.1.3, 2.2.1", aktiviti: "Nilai not minim, krocet dan kuaver; permainan perkusi mengikut skor meter 4/4." },
+                    { minggu: "M11 – M15", unit: "Unit 3: Flora dan Fauna", modul: "2.0", sp: "2.4.1, 2.4.2", aktiviti: "Pengenalan rekoder soprano, teknik perlidahan 'tu' dan penjarian not B, A, G." },
+                    { minggu: "M16 – M18", unit: "Projek Seni Muzik Penggal 1", modul: "5.0", sp: "5.1.1", aktiviti: "Persembahan ensembel rekoder (not B, A, G) dan nyanyian." },
+                    { minggu: "M19 – M24", unit: "Unit 4: Jalur Gemilang", modul: "2.0 & 3.0", sp: "2.1.1, 3.1.1", aktiviti: "Nyanyian lagu patriotik dan penciptaan corak irama meter 2/4." },
+                    { minggu: "M25 – M30", unit: "Unit 5: Indahnya Budaya Kita", modul: "3.0 & 4.0", sp: "3.1.2, 4.1.1", aktiviti: "Apresiasi ensembel Caklempong dan penciptaan melodi pendek menggunakan not B, A, G." },
+                    { minggu: "M31 – M36", unit: "Unit 6: Dunia Sains & Projek Akhir", modul: "2.0 & 5.0", sp: "2.4.2, 5.1.1", aktiviti: "Persembahan konsert mini kelas gabungan rekoder, perkusi dan nyanyian." }
+                ]
+            },
+            "Tahun 4": {
+                tema: "Penguasaan Notasi C', D', E', F, E, D, C & Ensembel Rekoder",
+                ringkasan: "Memperluas julat notasi pada baluk serta penjarian rekoder (not C', D', B, A, G, F, E), meter 2/4, 3/4, 4/4 dan nyanyian berpic tepat.",
+                modul: [
+                    {
+                        kod: "1.0", nama: "Modul 1.0: Bahasa Muzik", warna: "indigo",
+                        sk: "1.1 Notasi Muzik (Not C hingga D' & Meter 2/4, 3/4, 4/4)",
+                        sp: [
+                            "1.1.1 Membaca dan menulis not G, A, B, C' dan D' serta E, F pada baluk.",
+                            "1.1.2 Mengenal dan menulis tanda masa (meter) 2/4, 3/4 dan 4/4.",
+                            "1.1.3 Mengaplikasikan tanda dinamik (p, mp, mf, f) dan tanda kromat asas."
+                        ],
+                        tp: "TP 3: Menulis not pada baluk dengan betul • TP 5: Membaca skor melodi bermeter 3/4 dan 4/4."
+                    },
+                    {
+                        kod: "2.0", nama: "Modul 2.0: Kemahiran Muzik", warna: "teal",
+                        sk: "2.1 Nyanyian • 2.2 Permainan Perkusi • 2.4 Rekoder",
+                        sp: [
+                            "2.1.1 Menyanyi lagu berkembar / pusingan dengan dinamik dan ekspresi yang sesuai.",
+                            "2.2.1 Memainkan alat perkusi mengikut skor dalam meter 2/4, 3/4 dan 4/4.",
+                            "2.4.1 Memainkan not B, A, G, C' dan D' pada rekoder dengan ton yang sekata.",
+                            "2.4.2 Memainkan melodi kaunter dan melodi utama pada rekoder."
+                        ],
+                        tp: "TP 4: Memainkan frasa melodi rekoder dengan lancar • TP 6: Memainkan melodi kaunter dalam ensembel."
+                    },
+                    {
+                        kod: "3.0", nama: "Modul 3.0: Penghasilan Muzik", warna: "amber",
+                        sk: "3.1 Penciptaan Melodi Berdasarkan Corak Irama",
+                        sp: [
+                            "3.1.1 Mencipta melodi mudah dalam meter 2/4 atau 4/4 menggunakan not B, A, G, C', D'."
+                        ],
+                        tp: "TP 4: Mencipta melodi 4 bar • TP 6: Mempersembahkan karya melodi secara solo atau kumpulan."
+                    },
+                    {
+                        kod: "4.0", nama: "Modul 4.0: Apresiasi Muzik", warna: "purple",
+                        sk: "4.1 Penghayatan Muzik Tradisional Malaysia (Ghazal / Dondang Sayang)",
+                        sp: [
+                            "4.1.1 Menghuraikan ciri-ciri muzik tradisional Malaysia seperti Ghazal dan Dondang Sayang dari segi alat muzik dan fungsi."
+                        ],
+                        tp: "TP 3: Mengenal pasti muzik Ghazal • TP 5: Membanding beza alat muzik dalam ensembel tradisional."
+                    },
+                    {
+                        kod: "5.0", nama: "Modul 5.0: Projek Seni Muzik", warna: "rose",
+                        sk: "5.1 Persembahan Muzik Bersepadu",
+                        sp: [
+                            "5.1.1 Merancang, berlatih dan mempersembahkan karya muzik berkumpulan dengan pengurusan pentas yang baik."
+                        ],
+                        tp: "TP 5: Mengurus tugasan dalam kumpulan • TP 6: Persembahan berkualiti tinggi dan kreatif."
+                    }
+                ],
+                rpt: [
+                    { minggu: "M1 – M5", unit: "Unit 1: Senandung Budaya", modul: "1.0 & 2.0", sp: "1.1.1, 2.1.1", aktiviti: "Ulang kaji not B, A, G serta pengenalan not C' dan D' pada baluk dan rekoder." },
+                    { minggu: "M6 – M10", unit: "Unit 2: Jom Ke Taman", modul: "1.0 & 2.0", sp: "1.1.2, 2.2.1", aktiviti: "Meter 3/4 (waltz) dan permainan alat perkusi mengikut skor irama." },
+                    { minggu: "M11 – M15", unit: "Unit 3: Warna-Warni Malaysia", modul: "2.0 & 4.0", sp: "2.4.1, 4.1.1", aktiviti: "Apresiasi muzik Ghazal Johor dan latihan rekoder melodi rakyat." },
+                    { minggu: "M16 – M18", unit: "Projek Seni Muzik Penggal 1", modul: "5.0", sp: "5.1.1", aktiviti: "Persembahan ensembel rekoder dua lapisan suara (melodi utama & kaunter)." },
+                    { minggu: "M19 – M24", unit: "Unit 4: Alam Hijau", modul: "1.0 & 3.0", sp: "1.1.3, 3.1.1", aktiviti: "Aplikasi dinamik crescendo/decrescendo serta penciptaan melodi 4 bar." },
+                    { minggu: "M25 – M30", unit: "Unit 5: Teknologi & Masa Depan", modul: "2.0 & 4.0", sp: "2.1.1, 2.4.2, 4.1.1", aktiviti: "Nyanyian lagu pusingan dan apresiasi muzik Dondang Sayang." },
+                    { minggu: "M31 – M36", unit: "Unit 6: Harmoni Sejagat & Projek Akhir", modul: "5.0", sp: "5.1.1", aktiviti: "Persembahan projek muzik bertemakan warisan seni negara." }
+                ]
+            },
+            "Tahun 5": {
+                tema: "Nyanyian Dua Suara, Penjarian Lengkap Rekoder & Gubahan Melodi",
+                ringkasan: "Peningkatan kemahiran nyanyian harmoni dua suara, penguasaan not rendah (F, E, D, C) pada rekoder serta gubahan melodi berstruktur.",
+                modul: [
+                    {
+                        kod: "1.0", nama: "Modul 1.0: Bahasa Muzik", warna: "indigo",
+                        sk: "1.1 Notasi Muzik & Istilah Muzik Lanjutan",
+                        sp: [
+                            "1.1.1 Membaca dan menulis not dari C tengah hingga D' termasuk tanda kromat (syap & flet).",
+                            "1.1.2 Mengaplikasikan istilah muzik (staccato, legato, crescendo, decrescendo) dalam skor."
+                        ],
+                        tp: "TP 3: Mengenal pasti simbol kromat & artikulasi • TP 5: Mentafsir skor muzik dengan istilah tepat."
+                    },
+                    {
+                        kod: "2.0", nama: "Modul 2.0: Kemahiran Muzik", warna: "teal",
+                        sk: "2.1 Nyanyian Harmoni • 2.2 Perkusi • 2.4 Rekoder Julat Penuh",
+                        sp: [
+                            "2.1.1 Menyanyi lagu dua suara (melodi utama dan suara harmoni) dengan imbangan bunyi yang baik.",
+                            "2.2.1 Memainkan alat perkusi mengikut skor dengan dinamik dan artikulasi.",
+                            "2.4.1 Memainkan not rendah F, E, D dan C pada rekoder dengan kawalan pernafasan lembut.",
+                            "2.4.2 Memainkan ensembel rekoder berpandukan skor penuh."
+                        ],
+                        tp: "TP 4: Meniup not rendah rekoder tanpa pecah bunyi • TP 6: Menyanyi harmoni dua suara dengan seimbang."
+                    },
+                    {
+                        kod: "3.0", nama: "Modul 3.0: Penghasilan Muzik", warna: "amber",
+                        sk: "3.1 Gubahan Melodi & Iringan Perkusi",
+                        sp: [
+                            "3.1.1 Menggubah melodi 4 hingga 8 bar menggunakan skel C Major.",
+                            "3.1.2 Mencipta corak irama iringan perkusi bagi melodi yang digubah."
+                        ],
+                        tp: "TP 4: Menghasilkan gubahan melodi lengkap • TP 6: Mempersembahkan gubahan secara berkumpulan."
+                    },
+                    {
+                        kod: "4.0", nama: "Modul 4.0: Apresiasi Muzik", warna: "purple",
+                        sk: "4.1 Penghayatan Muzik Tradisional & Klasik Barat",
+                        sp: [
+                            "4.1.1 Menganalisis muzik tradisional Malaysia (Nobat / Gamelan Melayu) dan muzik orkestra klasik."
+                        ],
+                        tp: "TP 4: Mengklasifikasikan alat muzik Gamelan/Nobat • TP 6: Membentangkan ulasan apresiasi muzik."
+                    },
+                    {
+                        kod: "5.0", nama: "Modul 5.0: Projek Seni Muzik", warna: "rose",
+                        sk: "5.1 Persembahan Ensembel Kreatif",
+                        sp: [
+                            "5.1.1 Merancang, mengurus dan mempersembahkan karya muzik bersepadu secara profesional."
+                        ],
+                        tp: "TP 5: Memimpin latihan kumpulan • TP 6: Persembahan berimpak tinggi."
+                    }
+                ],
+                rpt: [
+                    { minggu: "M1 – M5", unit: "Unit 1: Melody of Life", modul: "1.0 & 2.0", sp: "1.1.1, 2.4.1", aktiviti: "Penguasaan penjarian rekoder not rendah (F, E, D, C) dengan tiupan lembut." },
+                    { minggu: "M6 – M10", unit: "Unit 2: Suara Harmoni", modul: "1.0 & 2.0", sp: "1.1.2, 2.1.1", aktiviti: "Latihan nyanyian dua suara dan aplikasi artikulasi legato serta staccato." },
+                    { minggu: "M11 – M15", unit: "Unit 3: Warisan Gamelan & Nobat", modul: "2.0 & 4.0", sp: "2.2.1, 4.1.1", aktiviti: "Apresiasi ensembel Gamelan Melayu dan permainan ostinato perkusi." },
+                    { minggu: "M16 – M18", unit: "Projek Seni Muzik Penggal 1", modul: "5.0", sp: "5.1.1", aktiviti: "Persembahan ensembel rekoder dan nyanyian dua suara." },
+                    { minggu: "M19 – M24", unit: "Unit 4: Pencipta Muda", modul: "3.0", sp: "3.1.1, 3.1.2", aktiviti: "Bengkel gubahan melodi 4 bar dalam skel C Major berserta iringan perkusi." },
+                    { minggu: "M25 – M30", unit: "Unit 5: Simfoni Dunia", modul: "2.0 & 4.0", sp: "2.4.2, 4.1.1", aktiviti: "Mengenal keluarga alat muzik orkestra (tiupan kayu, bras, bertali, perkusi)." },
+                    { minggu: "M31 – M36", unit: "Unit 6: Citra Malaysia & Projek Akhir", modul: "5.0", sp: "5.1.1", aktiviti: "Konsert mini akhir tahun mempamerkan gubahan asal murid." }
+                ]
+            },
+            "Tahun 6": {
+                tema: "Kematangan Persembahan Ensembel, Gubahan & Apresiasi Global",
+                ringkasan: "Sintesis keseluruhan kemahiran muzik sekolah rendah: nyanyian harmoni ekspresif, ensembel rekoder pelbagai lapisan, gubahan muzik digital/konvensional dan produksi persembahan.",
+                modul: [
+                    {
+                        kod: "1.0", nama: "Modul 1.0: Bahasa Muzik", warna: "indigo",
+                        sk: "1.1 Aplikasi Penuh Notasi & Struktur Lagu",
+                        sp: [
+                            "1.1.1 Membaca, menulis dan mentafsir skor muzik lengkap termasuk tanda ulangan (D.C., D.S., Fine).",
+                            "1.1.2 Mengenal pasti bentuk muzik (AB, ABA, Rondo) dalam karya yang didengar."
+                        ],
+                        tp: "TP 4: Membaca skor dengan tanda ulangan • TP 6: Mengaplikasi pengetahuan notasi secara menyeluruh."
+                    },
+                    {
+                        kod: "2.0", nama: "Modul 2.0: Kemahiran Muzik", warna: "teal",
+                        sk: "2.1 Nyanyian Ekspresif • 2.2 Perkusi • 2.4 Ensembel Rekoder",
+                        sp: [
+                            "2.1.1 Menyanyi lagu dua suara dengan sebutan, pic, dinamik dan ekspresi yang matang.",
+                            "2.2.1 Memainkan pelbagai alat perkusi sebagai iringan ensembel.",
+                            "2.4.1 Memainkan ensembel rekoder (Soprano & Alto/melodi kaunter) mengikut skor."
+                        ],
+                        tp: "TP 5: Mengekalkan keseimbangan ensembel • TP 6: Persembahan muzik berkualiti konsert."
+                    },
+                    {
+                        kod: "3.0", nama: "Modul 3.0: Penghasilan Muzik", warna: "amber",
+                        sk: "3.1 Gubahan Karya Muzik Kreatif",
+                        sp: [
+                            "3.1.1 Menggubah melodi 8 bar dalam bentuk AB atau ABA menggunakan skel C Major / G Major.",
+                            "3.1.2 Mengintegrasikan corak irama perkusi dan melodi rekoder dalam gubahan."
+                        ],
+                        tp: "TP 4: Menghasilkan skor gubahan yang lengkap • TP 6: Mempersembahkan dan mendokumentasi karya."
+                    },
+                    {
+                        kod: "4.0", nama: "Modul 4.0: Apresiasi Muzik", warna: "purple",
+                        sk: "4.1 Penghayatan Muzik Malaysia & Muzik Dunia",
+                        sp: [
+                            "4.1.1 Menilai dan membanding beza ciri-ciri muzik tradisional Malaysia dengan muzik dunia (Muzik Pop / Klasik / Kontemporari)."
+                        ],
+                        tp: "TP 4: Memberi ulasan kritis terhadap persembahan • TP 6: Menghasilkan pembentangan kajian muzik."
+                    },
+                    {
+                        kod: "5.0", nama: "Modul 5.0: Projek Seni Muzik", warna: "rose",
+                        sk: "5.1 Produksi Persembahan Muzik Akhir Tahun",
+                        sp: [
+                            "5.1.1 Merancang, mengurus produksi dan mempersembahkan karya muzik secara berkumpulan.",
+                            "5.1.2 Membuat refleksi kendiri dan penilaian rakan sebaya terhadap persembahan."
+                        ],
+                        tp: "TP 5: Mengurus jawatankuasa persembahan • TP 6: Mempamerkan kepimpinan dan profesionalisme seni."
+                    }
+                ],
+                rpt: [
+                    { minggu: "M1 – M5", unit: "Unit 1: Semarak Muzik", modul: "1.0 & 2.0", sp: "1.1.1, 2.1.1", aktiviti: "Tanda ulangan skor (D.C. al Fine) dan nyanyian harmoni dua suara." },
+                    { minggu: "M6 – M10", unit: "Unit 2: Rentak Nusantara", modul: "2.0 & 4.0", sp: "2.2.1, 4.1.1", aktiviti: "Ensembel perkusi berirama Asli, Inang, Masri dan Zapin." },
+                    { minggu: "M11 – M15", unit: "Unit 3: Melodi Gemilang", modul: "1.0 & 2.0", sp: "1.1.2, 2.4.1", aktiviti: "Bentuk muzik ABA/Rondo dan latihan ensembel rekoder berharmoni." },
+                    { minggu: "M16 – M18", unit: "Projek Seni Muzik Penggal 1", modul: "5.0", sp: "5.1.1", aktiviti: "Showcase muzik pertengahan tahun (gabungan nyanyian, rekoder dan perkusi)." },
+                    { minggu: "M19 – M24", unit: "Unit 4: Komposer Muda", modul: "3.0", sp: "3.1.1, 3.1.2", aktiviti: "Projek gubahan melodi 8 bar dalam bentuk AB berserta skor iringan." },
+                    { minggu: "M25 – M30", unit: "Unit 5: Muzik Merentas Sempadan", modul: "4.0", sp: "4.1.1", aktiviti: "Kajian perbandingan muzik tradisional Malaysia dan muzik dunia." },
+                    { minggu: "M31 – M36", unit: "Unit 6: Gala Seni Muzik Tahun 6", modul: "5.0", sp: "5.1.1, 5.1.2", aktiviti: "Produksi persembahan graduasi Tahun 6 dan sesi refleksi persembahan." }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 3. LOGO & COPYRIGHT INITIALIZATION
+        // ==========================================
+        function initSchoolLogo() {
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            applyLogoToAllElements(savedLogo || DEFAULT_LOGO_SRC);
+        }
+
+        function applyLogoToAllElements(src) {
+            const logoIds = ["nav-school-logo", "form-school-logo", "prev-school-logo", "muzik-print-logo"];
+            logoIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = src;
+            });
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+                } catch (err) {
+                    console.warn("Logo terlalu besar untuk localStorage, dipaparkan untuk sesi semasa sahaja.");
+                }
+                applyLogoToAllElements(dataUrl);
+                showToast("Lencana sekolah berjaya dikemas kini.", "success");
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
+        }
+
+        function resetDefaultLogo() {
+            localStorage.removeItem(LOGO_STORAGE_KEY);
+            applyLogoToAllElements(DEFAULT_LOGO_SRC);
+            showToast("Lencana dikembalikan kepada logo rasmi SK Seri Chantek.", "info");
+        }
+
+        // ==========================================
+        // 4. PSV FORM CONTROLS, PRESETS & LIVE PREVIEW
+        // ==========================================
+        function setDefaultDate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, "0");
+            const dd = String(today.getDate()).padStart(2, "0");
+            const dateInput = document.getElementById("in-tarikh");
+            if (dateInput && !dateInput.value) {
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+            const days = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+            const hariSelect = document.getElementById("in-hari");
+            if (hariSelect) {
+                hariSelect.value = days[today.getDay()];
+            }
+        }
+
+        function renderInteractiveChips() {
+            // Alat & Bahan
+            const alatContainer = document.getElementById("alat-checkboxes");
+            if (alatContainer) {
+                alatContainer.innerHTML = ALAT_OPTIONS.map(item => {
+                    const active = selectedAlat.includes(item);
+                    return `
+                        <button type="button" onclick="toggleChip('alat', '${item.replace(/'/g, "\\'")}')"
+                            class="px-2.5 py-1.5 rounded-xl text-xs font-medium border text-left flex items-center gap-1.5 transition ${active ? 'bg-amber-100 border-amber-400 text-amber-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                            <span class="w-3.5 h-3.5 rounded flex items-center justify-center text-[10px] ${active ? 'bg-amber-600 text-white' : 'border border-slate-300 bg-white'}">${active ? '✓' : ''}</span>
+                            <span class="truncate">${item}</span>
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            // EMK
+            const emkContainer = document.getElementById("emk-checkboxes");
+            if (emkContainer) {
+                emkContainer.innerHTML = EMK_OPTIONS.map(item => {
+                    const active = selectedEmk.includes(item);
+                    return `
+                        <button type="button" onclick="toggleChip('emk', '${item.replace(/'/g, "\\'")}')"
+                            class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${active ? 'bg-indigo-600 border-indigo-600 text-white font-semibold shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                            ${item}
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            // PBD
+            const pbdContainer = document.getElementById("pbd-checkboxes");
+            if (pbdContainer) {
+                pbdContainer.innerHTML = PBD_OPTIONS.map(item => {
+                    const active = selectedPbd.includes(item);
+                    return `
+                        <button type="button" onclick="toggleChip('pbd', '${item.replace(/'/g, "\\'")}')"
+                            class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${active ? 'bg-emerald-600 border-emerald-600 text-white font-semibold shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                            ${item}
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            // TP
+            const tpContainer = document.getElementById("tp-selector");
+            if (tpContainer) {
+                tpContainer.innerHTML = TP_OPTIONS.map(tp => {
+                    const active = selectedTp.includes(tp);
+                    return `
+                        <button type="button" onclick="toggleChip('tp', '${tp}')"
+                            class="py-2 rounded-xl text-xs font-bold border transition ${active ? 'bg-slate-900 border-slate-900 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                            ${tp}
+                        </button>
+                    `;
+                }).join("");
+            }
+        }
+
+        function toggleChip(group, value) {
+            let targetArr;
+            if (group === "alat") targetArr = selectedAlat;
+            else if (group === "emk") targetArr = selectedEmk;
+            else if (group === "pbd") targetArr = selectedPbd;
+            else if (group === "tp") targetArr = selectedTp;
+
+            const idx = targetArr.indexOf(value);
+            if (idx > -1) targetArr.splice(idx, 1);
+            else targetArr.push(value);
+
+            renderInteractiveChips();
+            updateLivePreview();
+        }
+
+        function updatePresetsDropdown() {
+            const tahun = document.getElementById("in-tahun").value;
+            const bidang = document.getElementById("in-bidang").value;
+            const badge = document.getElementById("preset-badge");
+            const select = document.getElementById("preset-dskp-select");
+
+            if (badge) badge.textContent = `${tahun} • ${bidang}`;
+            const presets = PSV_DSKP_PRESETS[bidang] || [];
+            if (select) {
+                select.innerHTML = presets.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join("");
+            }
+            updateLivePreview();
+        }
+
+        function applySelectedPreset() {
+            const bidang = document.getElementById("in-bidang").value;
+            const idx = parseInt(document.getElementById("preset-dskp-select").value, 10) || 0;
+            const preset = (PSV_DSKP_PRESETS[bidang] || [])[idx];
+            if (!preset) return;
+
+            document.getElementById("in-sk").value = preset.sk;
+            document.getElementById("in-sp").value = preset.sp;
+            const techniquePart = preset.label.split("—")[0].trim();
+            document.getElementById("in-teknik").value = techniquePart;
+
+            updateLivePreview();
+            showToast(`SK & SP bagi "${preset.label}" telah dimasukkan.`, "success");
+        }
+
+        function autoGenerateObjectives() {
+            const bidang = document.getElementById("in-bidang").value;
+            const teknik = document.getElementById("in-teknik").value || "teknik pilihan";
+            const tajuk = document.getElementById("in-tajuk").value || "tema yang ditetapkan";
+
+            document.getElementById("in-objektif").value =
+                `Pada akhir pengajaran dan pembelajaran, murid dapat:\n` +
+                `1. Menyatakan sekurang-kurangnya 3 unsur seni dan prinsip rekaan dalam bidang ${bidang.toLowerCase()} bertajuk "${tajuk}".\n` +
+                `2. Menghasilkan karya kreatif menggunakan teknik ${teknik} dengan kemas dan teratur.`;
+
+            document.getElementById("in-kk").value =
+                `Murid berjaya sekiranya dapat:\n` +
+                `1. Mengecam bahasa seni visual yang sesuai semasa sesi penerokaan media.\n` +
+                `2. Menghasilkan sebuah karya "${tajuk}" yang lengkap dan membuat apresiasi mudah terhadap karya sendiri.`;
+
+            updateLivePreview();
+            showToast("Objektif Pembelajaran & Kriteria Kejayaan dijana automatik.", "success");
+        }
+
+        function generateActivitiesByBidang() {
+            const bidang = document.getElementById("in-bidang").value;
+            const teknik = document.getElementById("in-teknik").value || "teknik seni";
+            const tajuk = document.getElementById("in-tajuk").value || "karya kreatif";
+
+            const templates = {
+                "Menggambar": {
+                    induksi: `• Guru memaparkan contoh karya bertemakan "${tajuk}" dan bersoal jawab mengenai garisan, warna dan ruang.\n• Guru mengaitkan jawapan murid dengan tajuk pelajaran hari ini.`,
+                    l1: `• Guru menunjuk cara penggunaan alat dan bahan serta demonstrasi teknik ${teknik}.\n• Murid meneroka campuran media dan kawalan tona secara berpandu.`,
+                    l2: `• Murid menghasilkan gambar "${tajuk}" menggunakan teknik ${teknik} secara individu.\n• Guru memantau, membimbing murid serta menekankan kebersihan ruang kerja.`,
+                    penutup: `• Murid mempamerkan karya (Gallery Walk) dan menceritakan bahasa seni visual yang digunakan.\n• Guru merumuskan pembelajaran dan murid mengemas peralatan.`
+                },
+                "Membuat Corak dan Rekaan": {
+                    induksi: `• Guru menunjukkan contoh corak pada pembalut hadiah/tekstil dan bersoal jawab mengenai motif ulangan.\n• Guru memperkenalkan tajuk "${tajuk}".`,
+                    l1: `• Guru mendemonstrasikan penghasilan corak menggunakan teknik ${teknik}.\n• Murid menguji susunan motif dan kombinasi warna di atas kertas latihan.`,
+                    l2: `• Murid menghasilkan corak "${tajuk}" secara terancang/tidak terancang dengan kemas.\n• Guru membimbing murid memastikan imbangan dan kesatuan warna.`,
+                    penutup: `• Murid mempamerkan hasil corak dan menyatakan kegunaan corak tersebut pada produk berfungsi.\n• Guru membuat rumusan dan pujian.`
+                },
+                "Membentuk dan Membuat Binaan": {
+                    induksi: `• Guru memaparkan model binaan 3D dan bersoal jawab mengenai bentuk, ruang dan kestabilan.\n• Guru mengaitkan dengan projek binaan "${tajuk}".`,
+                    l1: `• Guru menunjuk cara teknik cantuman, lipatan dan imbangan bahan menggunakan teknik ${teknik}.\n• Murid menyediakan komponen asas binaan secara selamat.`,
+                    l2: `• Murid membina dan menghias karya 3D "${tajuk}" mengikut kreativiti masing-masing.\n• Guru memantau aspek keselamatan penggunaan gunting dan bahan pelekat.`,
+                    penutup: `• Murid memperagakan hasil binaan di hadapan kelas dan menerangkan keistimewaan binaan mereka.\n• Murid mengemas lebihan bahan.`
+                },
+                "Mengenal Kraf Tradisional": {
+                    induksi: `• Guru menayangkan gambar/video warisan kraf tempatan dan bersoal jawab mengenai motif tradisional.\n• Guru memperkenalkan tajuk "${tajuk}".`,
+                    l1: `• Guru menerangkan motif tradisional dan mendemonstrasikan langkah penghasilan kraf (${teknik}).\n• Murid melakar motif asas sebelum memulakan kerja amali.`,
+                    l2: `• Murid menghasilkan karya kraf "${tajuk}" dengan teliti dan kemas.\n• Guru membimbing murid mengekalkan ciri-ciri estetika kraf warisan.`,
+                    penutup: `• Sesi apresiasi seni: murid berkongsi pengalaman menghasilkan kraf tradisional dan nilai menghargai budaya.\n• Guru merumuskan isi pelajaran.`
+                }
+            };
+
+            const chosen = templates[bidang] || templates["Menggambar"];
+            document.getElementById("in-set-induksi").value = chosen.induksi;
+            document.getElementById("in-langkah-1").value = chosen.l1;
+            document.getElementById("in-langkah-2").value = chosen.l2;
+            document.getElementById("in-penutup").value = chosen.penutup;
+
+            updateLivePreview();
+            showToast(`Cadangan aktiviti PdP bagi bidang ${bidang} telah dijana.`, "success");
+        }
+
+        function insertReflectionTemplate(type) {
+            const bil = document.getElementById("in-bil-murid").value || "____ / ____";
+            const parts = bil.split("/");
+            const hadir = (parts[0] || "____").trim();
+            const refInput = document.getElementById("in-refleksi");
+
+            if (type === "capai") {
+                refInput.value =
+                    `${hadir} / ${hadir} orang murid dapat mencapai objektif pembelajaran yang ditetapkan dan diberi latihan pengayaan.\n` +
+                    `0 / ${hadir} orang murid yang belum mencapai objektif diberi bimbingan susulan oleh guru.`;
+            } else {
+                refInput.value =
+                    `Aktiviti pengajaran dan pembelajaran ditangguhkan kerana program rasmi sekolah / cuti peristiwa dan akan dibawa ke sesi pembelajaran berikutnya.`;
+            }
+            updateLivePreview();
+        }
+
+        function formatTarikhMalaysia(dateStr) {
+            if (!dateStr) return "-";
+            const parts = dateStr.split("-");
+            if (parts.length !== 3) return dateStr;
+            const months = [
+                "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+                "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+            ];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+        }
+
+        function formatMasa12Jam(timeStr) {
+            if (!timeStr) return "";
+            const [hStr, mStr] = timeStr.split(":");
+            const h = parseInt(hStr, 10);
+            if (isNaN(h)) return timeStr;
+            const period = h >= 12 ? "Tengah Hari / Petang" : "Pagi";
+            return `${timeStr} (${h < 12 ? "Pagi" : h < 14 ? "Tgh Hari" : "Petang"})`;
+        }
+
+        function updateLivePreview() {
+            const sekolah = document.getElementById("in-sekolah").value.trim() || "SEKOLAH KEBANGSAAN SERI CHANTEK";
+            const daerahNegeri = document.getElementById("in-daerah-negeri").value.trim() || "BATU PAHAT, JOHOR";
+            const moto = document.getElementById("in-moto").value.trim() || "HIDUP BERBAKTI";
+            const guru = document.getElementById("in-guru").value.trim() || "NAMA GURU MATA PELAJARAN";
+            const minggu = document.getElementById("in-minggu").value || "-";
+            const tarikhRaw = document.getElementById("in-tarikh").value;
+            const hari = document.getElementById("in-hari").value || "";
+            const masaMula = document.getElementById("in-masa-mula").value || "";
+            const masaTamat = document.getElementById("in-masa-tamat").value || "";
+            const tahun = document.getElementById("in-tahun").value || "";
+            const kelas = document.getElementById("in-kelas").value.trim() || "";
+            const bilMurid = document.getElementById("in-bil-murid").value.trim() || "-";
+            const bidang = document.getElementById("in-bidang").value || "";
+            const teknik = document.getElementById("in-teknik").value.trim();
+            const tajuk = document.getElementById("in-tajuk").value.trim() || "-";
+
+            document.getElementById("prev-sekolah").textContent = sekolah;
+            document.getElementById("prev-daerah-negeri").textContent = daerahNegeri;
+            document.getElementById("prev-moto").textContent = `"${moto}"`;
+            document.getElementById("prev-minggu").textContent = `Minggu ${minggu}`;
+            document.getElementById("prev-tarikh-hari").textContent = `${formatTarikhMalaysia(tarikhRaw)} (${hari})`;
+            document.getElementById("prev-tahun-kelas").textContent = kelas ? `${tahun} (${kelas})` : tahun;
+            document.getElementById("prev-masa").textContent = `${masaMula} – ${masaTamat}`;
+            document.getElementById("prev-bidang").textContent = bidang;
+            document.getElementById("prev-bil-murid").textContent = `${bilMurid} orang murid`;
+            document.getElementById("prev-tajuk-teknik").textContent = teknik ? `${tajuk} — (Teknik: ${teknik})` : tajuk;
+
+            document.getElementById("prev-sk").textContent = document.getElementById("in-sk").value;
+            document.getElementById("prev-sp").textContent = document.getElementById("in-sp").value;
+            document.getElementById("prev-objektif").textContent = document.getElementById("in-objektif").value;
+            document.getElementById("prev-kk").textContent = document.getElementById("in-kk").value;
+
+            document.getElementById("prev-set-induksi").textContent = document.getElementById("in-set-induksi").value;
+            document.getElementById("prev-langkah-1").textContent = document.getElementById("in-langkah-1").value;
+            document.getElementById("prev-langkah-2").textContent = document.getElementById("in-langkah-2").value;
+            document.getElementById("prev-penutup").textContent = document.getElementById("in-penutup").value;
+
+            const tambahan = document.getElementById("in-alat-tambahan").value.trim();
+            const allAlat = [...selectedAlat];
+            if (tambahan) allAlat.push(tambahan);
+            document.getElementById("prev-alat").textContent = allAlat.length ? allAlat.join(", ") : "-";
+            document.getElementById("prev-emk").textContent = selectedEmk.length ? selectedEmk.join(", ") : "-";
+
+            const kbat = document.getElementById("in-kbat").value;
+            const ithink = document.getElementById("in-ithink").value;
+            document.getElementById("prev-kbat-ithink").textContent = `${kbat} / ${ithink}`;
+
+            document.getElementById("prev-pbd").textContent = selectedPbd.length ? selectedPbd.join(", ") : "-";
+            document.getElementById("prev-tp").textContent = selectedTp.length ? selectedTp.join(", ") : "-";
+
+            document.getElementById("prev-refleksi").textContent = document.getElementById("in-refleksi").value;
+            document.getElementById("prev-sign-guru").textContent = guru;
+
+            const pentadbir = document.getElementById("in-pentadbir").value.trim();
+            document.getElementById("prev-sign-pentadbir").textContent = pentadbir || "........................................................................";
+            document.getElementById("prev-sign-jawatan").textContent = document.getElementById("in-jawatan-pentadbir").value.trim() || "Guru Besar / GPK Pentadbiran";
+
+            // Sync Muzik printable school header
+            const muzikSekolah = document.getElementById("muzik-print-sekolah");
+            const muzikDaerah = document.getElementById("muzik-print-daerah");
+            if (muzikSekolah) muzikSekolah.textContent = sekolah;
+            if (muzikDaerah) muzikDaerah.textContent = `${daerahNegeri} • "${moto}"`;
+        }
+
+        // ==========================================
+        // 5. LOCALSTORAGE SAVE, LOAD, DUPLICATE, JSON & PRINT
+        // ==========================================
+        function getSavedRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setSavedRecords(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            updateSavedCounter();
+        }
+
+        function updateSavedCounter() {
+            const count = getSavedRecords().length;
+            const badge = document.getElementById("saved-count");
+            if (badge) badge.textContent = count;
+        }
+
+        function collectFormData() {
+            return {
+                id: currentRphId || ("rph_" + Date.now()),
+                updatedAt: new Date().toISOString(),
+                sekolah: document.getElementById("in-sekolah").value,
+                daerahNegeri: document.getElementById("in-daerah-negeri").value,
+                moto: document.getElementById("in-moto").value,
+                guru: document.getElementById("in-guru").value,
+                minggu: document.getElementById("in-minggu").value,
+                tarikh: document.getElementById("in-tarikh").value,
+                hari: document.getElementById("in-hari").value,
+                masaMula: document.getElementById("in-masa-mula").value,
+                masaTamat: document.getElementById("in-masa-tamat").value,
+                tahun: document.getElementById("in-tahun").value,
+                kelas: document.getElementById("in-kelas").value,
+                bilMurid: document.getElementById("in-bil-murid").value,
+                bidang: document.getElementById("in-bidang").value,
+                teknik: document.getElementById("in-teknik").value,
+                tajuk: document.getElementById("in-tajuk").value,
+                sk: document.getElementById("in-sk").value,
+                sp: document.getElementById("in-sp").value,
+                objektif: document.getElementById("in-objektif").value,
+                kk: document.getElementById("in-kk").value,
+                setInduksi: document.getElementById("in-set-induksi").value,
+                langkah1: document.getElementById("in-langkah-1").value,
+                langkah2: document.getElementById("in-langkah-2").value,
+                penutup: document.getElementById("in-penutup").value,
+                alat: [...selectedAlat],
+                alatTambahan: document.getElementById("in-alat-tambahan").value,
+                emk: [...selectedEmk],
+                kbat: document.getElementById("in-kbat").value,
+                ithink: document.getElementById("in-ithink").value,
+                pbd: [...selectedPbd],
+                tp: [...selectedTp],
+                refleksi: document.getElementById("in-refleksi").value,
+                pentadbir: document.getElementById("in-pentadbir").value,
+                jawatanPentadbir: document.getElementById("in-jawatan-pentadbir").value
+            };
+        }
+
+        function applyFormData(data) {
+            currentRphId = data.id || null;
+            document.getElementById("in-sekolah").value = data.sekolah || "SEKOLAH KEBANGSAAN SERI CHANTEK";
+            document.getElementById("in-daerah-negeri").value = data.daerahNegeri || "BATU PAHAT, JOHOR";
+            document.getElementById("in-moto").value = data.moto || "HIDUP BERBAKTI";
+            document.getElementById("in-guru").value = data.guru || "";
+            document.getElementById("in-minggu").value = data.minggu || "1";
+            document.getElementById("in-tarikh").value = data.tarikh || "";
+            document.getElementById("in-hari").value = data.hari || "Isnin";
+            document.getElementById("in-masa-mula").value = data.masaMula || "08:40";
+            document.getElementById("in-masa-tamat").value = data.masaTamat || "09:40";
+            document.getElementById("in-tahun").value = data.tahun || "Tahun 4";
+            document.getElementById("in-kelas").value = data.kelas || "";
+            document.getElementById("in-bil-murid").value = data.bilMurid || "";
+            document.getElementById("in-bidang").value = data.bidang || "Menggambar";
+            document.getElementById("in-teknik").value = data.teknik || "";
+            document.getElementById("in-tajuk").value = data.tajuk || "";
+            document.getElementById("in-sk").value = data.sk || "";
+            document.getElementById("in-sp").value = data.sp || "";
+            document.getElementById("in-objektif").value = data.objektif || "";
+            document.getElementById("in-kk").value = data.kk || "";
+            document.getElementById("in-set-induksi").value = data.setInduksi || "";
+            document.getElementById("in-langkah-1").value = data.langkah1 || "";
+            document.getElementById("in-langkah-2").value = data.langkah2 || "";
+            document.getElementById("in-penutup").value = data.penutup || "";
+
+            selectedAlat = Array.isArray(data.alat) ? [...data.alat] : [];
+            document.getElementById("in-alat-tambahan").value = data.alatTambahan || "";
+            selectedEmk = Array.isArray(data.emk) ? [...data.emk] : [];
+            document.getElementById("in-kbat").value = data.kbat || "Mengaplikasi & Mencipta";
+            document.getElementById("in-ithink").value = data.ithink || "Tiada";
+            selectedPbd = Array.isArray(data.pbd) ? [...data.pbd] : [];
+            selectedTp = Array.isArray(data.tp) ? [...data.tp] : [];
+
+            document.getElementById("in-refleksi").value = data.refleksi || "";
+            document.getElementById("in-pentadbir").value = data.pentadbir || "";
+            document.getElementById("in-jawatan-pentadbir").value = data.jawatanPentadbir || "Guru Besar / GPK Pentadbiran";
+
+            renderInteractiveChips();
+            updatePresetsDropdown();
+            updateLivePreview();
+
+            const statusEl = document.getElementById("current-doc-status");
+            if (statusEl) {
+                statusEl.textContent = currentRphId
+                    ? `Disimpan: Minggu ${data.minggu} — ${data.tajuk || "Tanpa Tajuk"}`
+                    : "Draf Baharu (Belum Disimpan)";
+            }
+        }
+
+        function saveCurrentRPH() {
+            const data = collectFormData();
+            currentRphId = data.id;
+            const list = getSavedRecords();
+            const existingIdx = list.findIndex(item => item.id === data.id);
+            if (existingIdx > -1) {
+                list[existingIdx] = data;
+            } else {
+                list.unshift(data);
+            }
+            setSavedRecords(list);
+
+            const statusEl = document.getElementById("current-doc-status");
+            if (statusEl) {
+                statusEl.textContent = `Disimpan: Minggu ${data.minggu} — ${data.tajuk || "Tanpa Tajuk"}`;
+            }
+            showToast("RPH berjaya disimpan ke dalam storan pelayar.", "success");
+        }
+
+        function createNewRPH() {
+            currentRphId = null;
+            const currentMinggu = parseInt(document.getElementById("in-minggu").value, 10) || 1;
+            document.getElementById("in-minggu").value = Math.min(52, currentMinggu + 1);
+            document.getElementById("in-tajuk").value = "";
+            setDefaultDate();
+            updateLivePreview();
+
+            const statusEl = document.getElementById("current-doc-status");
+            if (statusEl) statusEl.textContent = "Draf Baharu (Belum Disimpan)";
+            showToast("Borang baharu disediakan untuk minggu seterusnya.", "info");
+        }
+
+        function toggleSavedModal(show) {
+            const modal = document.getElementById("saved-modal");
+            if (!modal) return;
+            if (show) {
+                renderSavedList();
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            } else {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderSavedList() {
+            const container = document.getElementById("saved-list-container");
+            const list = getSavedRecords();
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="folder-x" class="w-7 h-7"></i>
+                        </div>
+                        <p class="font-bold text-slate-700 text-sm">Tiada Rekod RPH Tersimpan</p>
+                        <p class="text-xs text-slate-500 mt-1">Klik butang "Simpan RPH" selepas melengkapkan borang untuk menyimpan rekod anda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(item => `
+                <div class="p-4 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[11px] font-bold">Minggu ${item.minggu || "-"}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 text-[11px] font-semibold">${item.tahun || ""} (${item.kelas || "-"})</span>
+                            <span class="text-[11px] text-slate-400">${formatTarikhMalaysia(item.tarikh)}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm truncate">${item.tajuk || "Tanpa Tajuk"}</h4>
+                        <p class="text-xs text-slate-500 truncate">${item.bidang} • ${item.teknik || "-"}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="loadRPHById('${item.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                            Buka
+                        </button>
+                        <button onclick="duplicateRPHById('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Salin / Duplikasi RPH">
+                            Salin
+                        </button>
+                        <button onclick="confirmDeleteRPH('${item.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition" title="Padam Rekod">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function loadRPHById(id) {
+            const found = getSavedRecords().find(r => r.id === id);
+            if (!found) return;
+            applyFormData(found);
+            toggleSavedModal(false);
+            showToast("Rekod RPH berjaya dimuatkan.", "success");
+        }
+
+        function duplicateRPHById(id) {
+            const found = getSavedRecords().find(r => r.id === id);
+            if (!found) return;
+            const copy = JSON.parse(JSON.stringify(found));
+            copy.id = "rph_" + Date.now();
+            copy.minggu = String((parseInt(copy.minggu, 10) || 1) + 1);
+            copy.tajuk = `${copy.tajuk} (Salinan)`;
+            const list = getSavedRecords();
+            list.unshift(copy);
+            setSavedRecords(list);
+            renderSavedList();
+            if (window.lucide) lucide.createIcons();
+            showToast("Rekod RPH berjaya diduplikasikan.", "success");
+        }
+
+        function confirmDeleteRPH(id) {
+            const modal = document.getElementById("confirm-modal");
+            const yesBtn = document.getElementById("confirm-yes-btn");
+            if (!modal || !yesBtn) return;
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            yesBtn.onclick = function() {
+                const filtered = getSavedRecords().filter(r => r.id !== id);
+                setSavedRecords(filtered);
+                if (currentRphId === id) {
+                    currentRphId = null;
+                    document.getElementById("current-doc-status").textContent = "Draf Baharu (Belum Disimpan)";
+                }
+                closeConfirmModal();
+                renderSavedList();
+                if (window.lucide) lucide.createIcons();
+                showToast("Rekod RPH telah dipadam.", "info");
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById("confirm-modal");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        }
+
+        function exportSingleJSON() {
+            const data = collectFormData();
+            downloadJSONFile(data, `RPH-PSV-Minggu${data.minggu || "1"}-${data.tahun.replace(/\s+/g, "")}.json`);
+            showToast("Fail sandaran JSON RPH semasa dimuat turun.", "success");
+        }
+
+        function exportAllJSON() {
+            const list = getSavedRecords();
+            if (list.length === 0) {
+                showToast("Tiada rekod tersimpan untuk dieksport.", "info");
+                return;
+            }
+            downloadJSONFile(list, `Sandaran-Semua-RPH-PSV-SKSC-${new Date().toISOString().slice(0, 10)}.json`);
+            showToast(`Berjaya mengeksport ${list.length} rekod RPH.`, "success");
+        }
+
+        function downloadJSONFile(obj, filename) {
+            const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const list = getSavedRecords();
+                    if (Array.isArray(parsed)) {
+                        const merged = [...parsed, ...list];
+                        setSavedRecords(merged);
+                        renderSavedList();
+                        if (window.lucide) lucide.createIcons();
+                        showToast(`${parsed.length} rekod berjaya diimport.`, "success");
+                    } else if (parsed && typeof parsed === "object") {
+                        applyFormData(parsed);
+                        toggleSavedModal(false);
+                        showToast("Fail RPH tunggal berjaya dimuatkan ke borang.", "success");
+                    }
+                } catch (err) {
+                    showToast("Format fail JSON tidak sah.", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function printRPH() {
+            updateLivePreview();
+            const psvWorkspace = document.getElementById("psv-workspace");
+            const muzikWorkspace = document.getElementById("muzik-workspace");
+            if (psvWorkspace) psvWorkspace.classList.remove("hidden");
+            if (muzikWorkspace) muzikWorkspace.classList.add("hidden");
+            window.print();
+        }
+
+        function printMuzikReference() {
+            const titleEl = document.getElementById("muzik-print-title");
+            if (titleEl) {
+                titleEl.textContent = `DOKUMEN STANDARD KURIKULUM DAN PENTAKSIRAN (DSKP) & RPT PENDIDIKAN MUZIK — ${selectedMuzikYear.toUpperCase()}`;
+            }
+            window.print();
+        }
+
+        // ==========================================
+        // 6. PENDIDIKAN MUZIK DSKP & RPT RENDERING
+        // ==========================================
+        function renderMuzikYearButtons() {
+            const container = document.getElementById("muzik-year-buttons");
+            if (!container) return;
+            const years = ["Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6"];
+            container.innerHTML = years.map(yr => {
+                const active = yr === selectedMuzikYear;
+                return `
+                    <button type="button" onclick="selectMuzikYear('${yr}')"
+                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300'}">
+                        ${yr}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectMuzikYear(year) {
+            selectedMuzikYear = year;
+            renderMuzikYearButtons();
+            renderMuzikContent();
+        }
+
+        function renderMuzikContent() {
+            const yearData = MUZIK_DSKP_DATA[selectedMuzikYear];
+            if (!yearData) return;
+
+            const query = (document.getElementById("muzik-search-input")?.value || "").trim().toLowerCase();
+            const modulFilter = document.getElementById("muzik-modul-filter")?.value || "ALL";
+
+            // Overview Strip
+            const overviewEl = document.getElementById("muzik-year-overview");
+            if (overviewEl) {
+                overviewEl.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white">${selectedMuzikYear}</span>
+                            <h3 class="font-bold text-base sm:text-lg">${yearData.tema}</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-teal-50 mt-1">${yearData.ringkasan}</p>
+                    </div>
+                    <div class="shrink-0 text-xs font-semibold bg-white/15 px-3.5 py-2 rounded-xl border border-white/20">
+                        5 Modul Utama • 36 Minggu RPT
+                    </div>
+                `;
+            }
+
+            // Render DSKP View
+            const dskpEl = document.getElementById("muzik-dskp-view");
+            if (dskpEl) {
+                const filteredModul = yearData.modul.filter(m => {
+                    if (modulFilter !== "ALL" && m.kod !== modulFilter) return false;
+                    if (!query) return true;
+                    const blob = `${m.kod} ${m.nama} ${m.sk} ${m.sp.join(" ")} ${m.tp}`.toLowerCase();
+                    return blob.includes(query);
+                });
+
+                if (filteredModul.length === 0) {
+                    dskpEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500">Tiada kandungan DSKP sepadan dengan carian anda.</div>`;
+                } else {
+                    dskpEl.innerHTML = filteredModul.map(m => {
+                        const copyPayload = `${selectedMuzikYear} - ${m.nama}\nSK: ${m.sk}\nSP:\n${m.sp.join("\n")}`;
+                        return `
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden avoid-break">
+                                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold text-xs">${m.kod}</span>
+                                        <h4 class="font-bold text-slate-900 text-sm sm:text-base">${m.nama}</h4>
+                                    </div>
+                                    <button type="button" onclick="copyTextToClipboard(\`${copyPayload.replace(/`/g, "\\`")}\`)"
+                                        class="px-3 py-1.5 rounded-lg bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold flex items-center gap-1.5 transition no-print">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SK & SP
+                                    </button>
+                                </div>
+                                <div class="p-5 space-y-3 text-xs sm:text-sm">
+                                    <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-100">
+                                        <span class="font-bold text-teal-900 block mb-0.5">Standard Kandungan (SK):</span>
+                                        <p class="text-slate-800 font-medium">${m.sk}</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-slate-800 block mb-1.5">Standard Pembelajaran (SP):</span>
+                                        <ul class="space-y-1.5 list-disc pl-5 text-slate-700">
+                                            ${m.sp.map(s => `<li>${s}</li>`).join("")}
+                                        </ul>
+                                    </div>
+                                    <div class="pt-2.5 border-t border-slate-100 text-xs text-slate-600">
+                                        <span class="font-bold text-slate-800">Standard Prestasi (TP): </span>${m.tp}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+            }
+
+            // Render RPT View
+            const rptEl = document.getElementById("muzik-rpt-view");
+            if (rptEl) {
+                const filteredRpt = yearData.rpt.filter(row => {
+                    if (modulFilter !== "ALL" && !row.modul.includes(modulFilter)) return false;
+                    if (!query) return true;
+                    const blob = `${row.minggu} ${row.unit} ${row.modul} ${row.sp} ${row.aktiviti}`.toLowerCase();
+                    return blob.includes(query);
+                });
+
+                rptEl.innerHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-slate-800">
+                                    <th class="py-3 px-4 font-bold w-28">Minggu</th>
+                                    <th class="py-3 px-4 font-bold w-52">Tema / Unit</th>
+                                    <th class="py-3 px-4 font-bold w-24">Modul</th>
+                                    <th class="py-3 px-4 font-bold w-28">Kod SP</th>
+                                    <th class="py-3 px-4 font-bold">Ringkasan Cadangan Aktiviti PdP</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${filteredRpt.length === 0
+                                    ? `<tr><td colspan="5" class="py-8 text-center text-slate-500">Tiada rekod RPT sepadan dengan carian anda.</td></tr>`
+                                    : filteredRpt.map(r => `
+                                        <tr class="hover:bg-teal-50/40 transition">
+                                            <td class="py-3 px-4 font-bold text-teal-800 whitespace-nowrap">${r.minggu}</td>
+                                            <td class="py-3 px-4 font-semibold text-slate-900">${r.unit}</td>
+                                            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">${r.modul}</span></td>
+                                            <td class="py-3 px-4 font-mono text-xs text-indigo-700 font-semibold">${r.sp}</td>
+                                            <td class="py-3 px-4 text-slate-700 leading-relaxed">${r.aktiviti}</td>
+                                        </tr>
+                                    `).join("")
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("SK & SP berjaya disalin ke papan keratan.", "success");
+            } catch (err) {
+                showToast("Gagal menyalin teks.", "error");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // 7. TOAST NOTIFICATION & GLOBAL BINDINGS
+        // ==========================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+
+            const colors = {
+                success: "bg-emerald-700 text-white border-emerald-600",
+                error: "bg-rose-700 text-white border-rose-600",
+                info: "bg-slate-800 text-white border-slate-700"
+            };
+
+            const toast = document.createElement("div");
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(8px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Bind all inline HTML handlers explicitly to window
+        window.createNewRPH = createNewRPH;
+        window.toggleSavedModal = toggleSavedModal;
+        window.saveCurrentRPH = saveCurrentRPH;
+        window.printRPH = printRPH;
+        window.printMuzikReference = printMuzikReference;
+        window.exportAllJSON = exportAllJSON;
+        window.exportSingleJSON = exportSingleJSON;
+        window.importJSON = importJSON;
+        window.closeConfirmModal = closeConfirmModal;
+        window.handleLogoUpload = handleLogoUpload;
+        window.resetDefaultLogo = resetDefaultLogo;
+        window.updatePresetsDropdown = updatePresetsDropdown;
+        window.applySelectedPreset = applySelectedPreset;
+        window.autoGenerateObjectives = autoGenerateObjectives;
+        window.generateActivitiesByBidang = generateActivitiesByBidang;
+        window.toggleChip = toggleChip;
+        window.insertReflectionTemplate = insertReflectionTemplate;
+        window.loadRPHById = loadRPHById;
+        window.duplicateRPHById = duplicateRPHById;
+        window.confirmDeleteRPH = confirmDeleteRPH;
+        window.selectMuzikYear = selectMuzikYear;
+        window.renderMuzikContent = renderMuzikContent;
+        window.copyTextToClipboard = copyTextToClipboard;
+
+        // ==========================================
+        // 8. INITIALIZE APPLICATION ON DOM LOAD
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            // Set dynamic copyright year
+            const currentYear = new Date().getFullYear();
+            document.querySelectorAll(".copyright-year").forEach(el => {
+                el.textContent = currentYear;
+            });
+
+            initSchoolLogo();
+            setDefaultDate();
+            renderInteractiveChips();
+            updatePresetsDropdown();
+            updateSavedCounter();
+            updateLivePreview();
+
+            // Attach live input listeners to all form fields
+            const formInputs = document.querySelectorAll("#form-panel input, #form-panel select, #form-panel textarea");
+            formInputs.forEach(el => {
+                el.addEventListener("input", updateLivePreview);
+                el.addEventListener("change", updateLivePreview);
+            });
+
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
